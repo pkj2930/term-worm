@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Term Worm is a free game for learning medical terms. Dig down through the earth by decoding, building and spelling over 6,800 medical words from their prefixes, roots and suffixes.">
+<meta name="description" content="Term Worm is a free game for learning medical terms. Dig down through the earth by decoding, building and spelling over 17,000 medical words from their prefixes, roots and suffixes.">
 <meta property="og:title" content="Term Worm">
-<meta property="og:description" content="Term Worm is a free game for learning medical terms. Dig down through the earth by decoding, building and spelling over 6,800 medical words from their prefixes, roots and suffixes.">
+<meta property="og:description" content="Term Worm is a free game for learning medical terms. Dig down through the earth by decoding, building and spelling over 17,000 medical words from their prefixes, roots and suffixes.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pkj2930.github.io/term-worm/">
 <link rel="canonical" href="https://pkj2930.github.io/term-worm/">
@@ -333,7 +333,13 @@ neo:neo-:new
 micro:micro-:small
 macro:macro-:large
 olig:oligo-:few, too little
-quadri:quadri-:four`;
+quadri:quadri-:four
+supra:supra-:above
+infra:infra-:below
+intra:intra-:inside, within
+retro:retro-:behind, backward
+para:para-:beside, near
+trans:trans-:across, through`;
 
 // Roots: id:meaning:kind[:vowel form:consonant form:display]
 // kind o=organ or body part, h=hollow organ or tube, b=bone, f=sac or space, j=joint, x=not used to build terms. L=has a medical specialty
@@ -652,6 +658,13 @@ logy:-logy:logy:study of:L:the study of the X
 logist:-logist:logist:specialist:L:a doctor who specializes in the X
 metry:-metry:metry:measurement:ohb:measurement of the X
 lysis:-lysis:lysis:surgical freeing, breaking down:oh:surgically freeing (loosening) the X
+genic:-genic:genic:starting in, caused by:ohb:starting in or caused by the X
+toxic:-toxic:toxic:poisonous, harmful:oh:harmful (poisonous) to the X
+tropic:-tropic:tropic:drawn to, acting on:o:drawn to or acting on the X
+genesis:-genesis:genesis:formation, development:ohb:the formation (development) of the X
+oid:-oid:oid:resembling:ohb:resembling the X
+lith:-lith:lith:stone:h:a stone in the X
+tripsy:-tripsy:tripsy:crushing:h:crushing stones in the X
 emia:-emia:emia:blood condition:-:
 rrhea:-rrhea:rrhea:flow, discharge:oh:discharge (flow) from the X
 cyte:-cyte:cyte:cell:-:
@@ -660,7 +673,7 @@ pnea:-pnea:pnea:breathing:-:
 ia:-ia, -y:ia:condition:-:
 uria:-uria:uria:urine condition:-:
 ous:-ous:ous:relating to:-:
-al:-al:al:relating to:-:
+al:-al:al:relating to:ohbfj:relating to the X
 ic:-ic:ic:relating to:-:
 ar:-ar, -ary:ar:relating to:-:
 ism:-ism:ism:condition, state:-:
@@ -849,6 +862,9 @@ const REAL_COUNT = TERMS.length;
 
 // Built terms: join root + suffix by the combining-vowel rule (drop the o before a suffix that starts with a vowel).
 const vowelStart = s => /^[aeiou]/.test(s);
+const POS = [['sub', 'below the X'], ['supra', 'above the X'], ['infra', 'below the X'], ['intra', 'inside the X'], ['retro', 'behind the X'],
+  ['peri', 'around the X'], ['para', 'beside the X'], ['trans', 'through the X'], ['epi', 'on the surface of the X']];
+const shortM = r => r.m.replace(/ \(.*\)$/, '');
 for (const r of Object.values(R)) {
   if (r.kinds === 'x') continue;
   for (const s of Object.values(S)) {
@@ -860,6 +876,40 @@ for (const r of Object.values(R)) {
   if (/[oh]/.test(r.kinds)) addTerm(['peri', r.v, 'itis'], ['peri', r.id, 'itis'], `inflammation of the tissue around the ${r.m}`, false);
   if (r.kinds.includes('h')) addTerm(['endo', r.v, 'itis'], ['endo', r.id, 'itis'], `inflammation of the inner lining of the ${r.m}`, false);
   if (/[ohb]/.test(r.kinds)) addTerm(['hemi', r.v, 'ectomy'], ['hemi', r.id, 'ectomy'], `surgical removal of half of the ${r.m}`, false);
+  for (const [px, tpl] of POS) addTerm([px, r.v, 'al'], [px, r.id, 'al'], tpl.replace('X', shortM(r)), false);
+}
+// Body areas (also used by the Body Map).
+const SYSTEMS = [
+  ['brain', 'Brain & nerves', 'encephal cerebr cerebell mening hippocamp thalam hypothalam hypophys pineal dur neur gangli myel radicul'],
+  ['eye', 'Eyes', 'ophthalm ocul blephar irid retin corne kerat scler conjunctiv core pupill phak uve vitre choroid cycl episcler lacrim dacryocyst dacryoaden orbit'],
+  ['ear', 'Ears', 'ot myring tympan cochle labyrinth auricul mastoid ossicul staped vestibul'],
+  ['nose', 'Nose & sinuses', 'rhin nas sinus turbin nasopharyng'],
+  ['mouth', 'Mouth & teeth', 'stomat gloss lingu cheil labi odont dent gingiv palat uvul bucc sialaden parotid gnath mandibul maxill tonsill adenoid frenul'],
+  ['throat', 'Throat & neck', 'pharyng laryng trache epiglott glott esophag thyroid parathyroid cervic'],
+  ['lungs', 'Lungs & chest', 'pneumon pulmon bronch bronchiol alveol pleur pneum thorac mediastin phren thym'],
+  ['heart', 'Heart', 'cardi atri ventricul valvul myocardi pericardi coronar'],
+  ['vessels', 'Blood & vessels', 'angi arteri arteriol aort phleb ven varic saphen carotid lymphaden lymphangi hem thromb vascul'],
+  ['liver', 'Liver & gallbladder', 'hepat cholecyst cholangi choledoch chole'],
+  ['stomach', 'Stomach, pancreas & spleen', 'gastr pylor pancreat splen'],
+  ['gut', 'Intestines', 'enter duoden jejun ile cec appendic col sigmoid diverticul mesenter oment periton lapar rect proct anus'],
+  ['kidney', 'Kidneys & bladder', 'nephr ren pyel glomerul adren ureter cyst vesic urethr trigon ur'],
+  ['repro', 'Reproductive organs & breasts', 'hyster metr uter endometri myometri trachel oophor ovari salping colp vagin vulv episi hymen clitor perine placent amni orch test epididym vas prostat vesicul balan phall prepuc gonad mamm mast papill'],
+  ['bones', 'Bones & joints', 'oste arthr crani spondyl vertebr spin rachi lamin disk sacr coccyg pelv ili ischi pub acetabul femor patell tibi fibul tars metatars calcane humer radi uln carp metacarp phalang clavicul scapul acromi olecran condyl epicondyl sphenoid zygomat xiph cost stern chondr burs synovi menisc symphys ligament capsul periost'],
+  ['muscle', 'Muscles & tendons', 'my muscul tendin fasci aponeur sphincter'],
+  ['skin', 'Skin & nails', 'derm cutane epiderm onych ungu hidraden melan'],
+  ['regions', 'Body regions', 'cephal faci occipit brachi chir pod dactyl digit lumb dors inguin umbilic omphal axill']
+].map(([key, name, ids]) => [key, name, ids.split(' ').filter(i => R[i])]);
+// Two-organ terms: two roots from the same body area, joined like gastroenteritis.
+for (const [key, , ids] of SYSTEMS) {
+  if (key === 'regions') continue;
+  const rs = ids.map(i => R[i]).filter(r => r.kinds !== 'x');
+  for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+    const A = rs[i], B = rs[j], ma = shortM(A), mb = shortM(B);
+    if (ma === mb) continue;
+    addTerm([A.c, B.v, 'itis'], [A.id, B.id, 'itis'], `inflammation of the ${ma} and the ${mb}`, false);
+    addTerm([A.c, B.c, 'pathy'], [A.id, B.id, 'pathy'], `disease of the ${ma} and the ${mb}`, false);
+    addTerm([A.c, B.v, 'al'], [A.id, B.id, 'al'], `relating to the ${ma} and the ${mb}`, false);
+  }
 }
 const REAL_TERMS = TERMS.slice(0, REAL_COUNT);
 const BYIDS = new Map(); TERMS.forEach(t => { const k = t.ids.join(' '); (BYIDS.get(k) || BYIDS.set(k, []).get(k)).push(t); });
@@ -1245,7 +1295,7 @@ function drawWorm(hurt = false) {
   }
 }
 function renderTagline() {
-  $('#tagline').innerHTML = `<b>${fmt(TERMS.length)}</b> medical terms · <b>${fmt(stats.correct)}</b> answered right · dug <b>${fmt(stats.depth)} m</b> down · <b>${rankOf(stats.depth)}</b>`;
+  $('#tagline').innerHTML = `<b>${fmt(TERMS.length)}</b> medical terms · <b>${fmt(stats.correct)}</b> answered right · dug <b>${fmt(stats.depth)} m</b> down · <b>${rankOf(stats.depth)}</b> · ${nextRankText()}`;
 }
 let toastTimer;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 3200); }
@@ -1347,26 +1397,7 @@ function renderMute() { const b = $('#mute'); b.textContent = soundOn ? 'Sound o
 $('#mute').addEventListener('click', () => { soundOn = !soundOn; store.set('sound', soundOn); renderMute(); if (soundOn) sound('right'); });
 
 /* ================= BODY MAP ================= */
-const SYSTEMS = [
-  ['brain', 'Brain & nerves', 'encephal cerebr cerebell mening hippocamp thalam hypothalam hypophys pineal dur neur gangli myel radicul'],
-  ['eye', 'Eyes', 'ophthalm ocul blephar irid retin corne kerat scler conjunctiv core pupill phak uve vitre choroid cycl episcler lacrim dacryocyst dacryoaden orbit'],
-  ['ear', 'Ears', 'ot myring tympan cochle labyrinth auricul mastoid ossicul staped vestibul'],
-  ['nose', 'Nose & sinuses', 'rhin nas sinus turbin nasopharyng'],
-  ['mouth', 'Mouth & teeth', 'stomat gloss lingu cheil labi odont dent gingiv palat uvul bucc sialaden parotid gnath mandibul maxill tonsill adenoid frenul'],
-  ['throat', 'Throat & neck', 'pharyng laryng trache epiglott glott esophag thyroid parathyroid cervic'],
-  ['lungs', 'Lungs & chest', 'pneumon pulmon bronch bronchiol alveol pleur pneum thorac mediastin phren thym'],
-  ['heart', 'Heart', 'cardi atri ventricul valvul myocardi pericardi coronar'],
-  ['vessels', 'Blood & vessels', 'angi arteri arteriol aort phleb ven varic saphen carotid lymphaden lymphangi hem thromb vascul'],
-  ['liver', 'Liver & gallbladder', 'hepat cholecyst cholangi choledoch chole'],
-  ['stomach', 'Stomach, pancreas & spleen', 'gastr pylor pancreat splen'],
-  ['gut', 'Intestines', 'enter duoden jejun ile cec appendic col sigmoid diverticul mesenter oment periton lapar rect proct anus'],
-  ['kidney', 'Kidneys & bladder', 'nephr ren pyel glomerul adren ureter cyst vesic urethr trigon ur'],
-  ['repro', 'Reproductive organs & breasts', 'hyster metr uter endometri myometri trachel oophor ovari salping colp vagin vulv episi hymen clitor perine placent amni orch test epididym vas prostat vesicul balan phall prepuc gonad mamm mast papill'],
-  ['bones', 'Bones & joints', 'oste arthr crani spondyl vertebr spin rachi lamin disk sacr coccyg pelv ili ischi pub acetabul femor patell tibi fibul tars metatars calcane humer radi uln carp metacarp phalang clavicul scapul acromi olecran condyl epicondyl sphenoid zygomat xiph cost stern chondr burs synovi menisc symphys ligament capsul periost'],
-  ['muscle', 'Muscles & tendons', 'my muscul tendin fasci aponeur sphincter'],
-  ['skin', 'Skin & nails', 'derm cutane epiderm onych ungu hidraden melan'],
-  ['regions', 'Body regions', 'cephal faci occipit brachi chir pod dactyl digit lumb dors inguin umbilic omphal axill']
-].map(([key, name, ids]) => [key, name, ids.split(' ').filter(i => R[i])]);
+
 const BODY_SHAPES = [
   ['skin', 'sil', '<circle cx="150" cy="60" r="42"/>'], ['skin', 'sil', '<rect x="136" y="98" width="28" height="26" rx="6"/>'],
   ['skin', 'sil', '<rect x="95" y="118" width="110" height="192" rx="34"/>'],
@@ -1432,6 +1463,7 @@ const RANKS = [
 ];
 function rankIndex(m = stats.depth) { let i = 0; RANKS.forEach((r, k) => { if (m >= r[0]) i = k; }); return i; }
 function rankOf(m) { return RANKS[rankIndex(m)][1]; }
+function nextRankText() { const n = RANKS[rankIndex() + 1]; return n ? `next: ${n[1]} at ${n[0]} m` : 'top rank reached'; }
 const aOrAn = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 
 /* ================= WORD GAMES ================= */
