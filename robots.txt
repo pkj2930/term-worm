@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pkj2930.github.io/term-worm/sitemap.xml

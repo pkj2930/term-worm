@@ -1,0 +1,1721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Term Worm is a free game for learning medical terms. Dig down through the earth by decoding, building and spelling over 6,800 medical words from their prefixes, roots and suffixes.">
+<meta property="og:title" content="Term Worm">
+<meta property="og:description" content="Term Worm is a free game for learning medical terms. Dig down through the earth by decoding, building and spelling over 6,800 medical words from their prefixes, roots and suffixes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pkj2930.github.io/term-worm/">
+<link rel="canonical" href="https://pkj2930.github.io/term-worm/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='12' cy='40' r='9' fill='%23E7839A'/%3E%3Ccircle cx='24' cy='38' r='9' fill='%23E7839A'/%3E%3Ccircle cx='36' cy='40' r='9' fill='%23E7839A'/%3E%3Ccircle cx='48' cy='34' r='12' fill='%23E7839A'/%3E%3Ccircle cx='46' cy='30' r='2.5' fill='%231B2A22'/%3E%3Ccircle cx='53' cy='31' r='2.5' fill='%231B2A22'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<title>Term Worm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one centred column. The worm and title sit on top, tabs below, then one panel at a time. */
+:root {
+  --bg: #EEF2EC; --surface: #FFFFFF; --sunk: #E2E9E0; --ink: #1B2A22; --muted: #5A6B60; --line: #CCD8CB;
+  --accent: #2F7D4F; --accent-ink: #FFFFFF; --soil: #8A5A3B;
+  --pre: #3B55C9; --pre-bg: #E6EAFB; --root: #2F7D4F; --root-bg: #DDF0E3; --suf: #B2560A; --suf-bg: #FBEBDC;
+  --ok: #1D7F47; --ok-bg: #E0F3E7; --bad: #B8352A; --bad-bg: #FBE4E1; --gold: #B88700; --gold-bg: #FBF1D2;
+  --worm: #E7839A; --worm-dark: #C25A74;
+  --dirt: #6B4429; --dirt-dark: #45291A; --dirt-light: #A0714D;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111815; --surface: #18221D; --sunk: #131C17; --ink: #E3ECE5; --muted: #98AA9E; --line: #29382F;
+    --accent: #5CC488; --accent-ink: #0B1E12; --soil: #C9926B;
+    --pre: #9BAAFF; --pre-bg: #1C2448; --root: #5CC488; --root-bg: #133222; --suf: #F2A55A; --suf-bg: #3A2512;
+    --ok: #55C985; --ok-bg: #12301F; --bad: #F2786A; --bad-bg: #3A1814; --gold: #F0C850; --gold-bg: #3A2F0E;
+    --worm: #F29AAE; --worm-dark: #D2708A; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111815; --surface: #18221D; --sunk: #131C17; --ink: #E3ECE5; --muted: #98AA9E; --line: #29382F;
+  --accent: #5CC488; --accent-ink: #0B1E12; --soil: #C9926B;
+  --pre: #9BAAFF; --pre-bg: #1C2448; --root: #5CC488; --root-bg: #133222; --suf: #F2A55A; --suf-bg: #3A2512;
+  --ok: #55C985; --ok-bg: #12301F; --bad: #F2786A; --bad-bg: #3A1814; --gold: #F0C850; --gold-bg: #3A2F0E;
+  --worm: #F29AAE; --worm-dark: #D2708A; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 64px; }
+.wrap { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Header + worm */
+header { display: flex; flex-direction: column; gap: 6px; }
+.worm-box { position: relative; height: 150px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 30% 40%, var(--dirt-dark) 0 3px, transparent 3.5px) 0 0 / 31px 27px,
+    radial-gradient(circle at 70% 70%, var(--dirt-light) 0 2px, transparent 2.5px) 0 0 / 23px 19px,
+    radial-gradient(circle at 50% 50%, var(--dirt-dark) 0 1.5px, transparent 2px) 7px 5px / 13px 11px,
+    var(--dirt);
+  transition: background-color .8s; }
+.worm-box.digging { animation: dig .45s ease-out; }
+@keyframes dig { from { background-position: 0 0, 0 0, 7px 5px; } to { background-position: 0 -54px, 0 -57px, 7px -50px; } }
+.worm-box svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.worm-seg { fill: var(--worm); stroke: var(--worm-dark); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: wiggle 1.4s ease-in-out infinite; }
+@keyframes wiggle { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-3px); } }
+.worm-face { fill: #1B2A22; }
+.worm-box.hurt svg { animation: shake .4s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.worm-strip { position: relative; height: 84px; border-bottom: 3px solid var(--soil); overflow: hidden; }
+.worm-strip svg { position: absolute; left: 0; bottom: -2px; width: 100%; height: 100%; }
+.hworm-seg { fill: var(--worm); stroke: var(--worm-dark); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: hwiggle 1.4s ease-in-out infinite; }
+@keyframes hwiggle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.hworm-face { fill: var(--ink); }
+.worm-strip.hurt svg { animation: shake .4s; }
+.worm-len { position: absolute; right: 0; top: 4px; font: 500 .72rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .hworm-seg { animation: none; } .worm-strip.hurt svg { animation: none; } }
+/* The dig scene is always dark soil, so its labels use fixed light-on-dark colors in both themes. */
+.dig-chip { position: absolute; top: 10px; left: 10px; max-width: calc(50% - 30px); background: rgb(0 0 0 / .55); color: #FFF; border-radius: 8px; padding: 6px 10px;
+  font: 500 .72rem/1.35 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.dig-chip b { display: block; font: 800 1.25rem/1.1 var(--display); letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.dig-chip.right { left: auto; right: 10px; text-align: right; }
+@media (prefers-reduced-motion: reduce) { .worm-box.digging { animation: none; } }
+.title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
+h1 { margin: 0; font: 800 clamp(2.2rem, 7vw, 3.2rem)/1 var(--display); letter-spacing: -0.02em; }
+h1 span { color: var(--worm-dark); }
+.tagline { margin: 0; color: var(--muted); }
+.tagline b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; background: var(--sunk); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+nav.tabs a { flex: 1 1 auto; text-align: center; text-decoration: none; color: var(--muted); font-weight: 700; padding: 9px 12px; border-radius: 9px; white-space: nowrap; }
+nav.tabs a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+nav.tabs a:focus-visible { outline: 3px solid var(--accent); }
+
+/* Card */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.meta { display: flex; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; padding: 10px 18px; border-bottom: 1px dashed var(--line);
+  font: 500 .74rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.progress { height: 5px; background: var(--sunk); }
+.progress i { display: block; height: 100%; background: var(--accent); transition: width .3s linear; }
+.progress.timer i { background: var(--suf); transition: width 1s linear; }
+.body { padding: 22px 18px 24px; display: flex; flex-direction: column; gap: 16px; }
+@media (min-width: 600px) { .body { padding: 26px 30px 30px; } .meta { padding: 10px 30px; } }
+.ask { margin: 0; color: var(--muted); font-weight: 700; font-size: .95rem; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tag { font: 500 .68rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 4px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.tag.real { color: var(--root); border-color: var(--root); }
+.term { margin: 0; font: 800 clamp(1.8rem, 7vw, 3rem)/1.1 var(--display); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.seg-p { color: var(--pre); } .seg-r { color: var(--root); } .seg-s { color: var(--suf); }
+.dot { color: var(--line); font-weight: 600; }
+.def-prompt { margin: 0; font: 700 clamp(1.3rem, 4.5vw, 1.85rem)/1.25 var(--display); text-wrap: balance; }
+
+.opts { display: grid; gap: 10px; }
+@media (min-width: 600px) { .opts { grid-template-columns: 1fr 1fr; } }
+.opt { display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 12px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; min-width: 0; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt kbd { font: 700 .75rem/1 var(--mono); border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; color: var(--muted); flex: none; margin-top: 2px; }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-bg); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.opt.fade { opacity: .5; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 11px; border-radius: 8px; border: 1.5px solid transparent; text-align: left; max-width: 100%; }
+.chip b { font: 700 .95rem/1.2 var(--mono); overflow-wrap: anywhere; }
+.chip small { font-size: .78rem; line-height: 1.25; color: var(--muted); }
+.t-p { background: var(--pre-bg); } .t-p b { color: var(--pre); }
+.t-r { background: var(--root-bg); } .t-r b { color: var(--root); }
+.t-s { background: var(--suf-bg); } .t-s b { color: var(--suf); }
+button.chip { cursor: pointer; }
+button.chip.t-p:hover:not(:disabled) { border-color: var(--pre); }
+button.chip.t-r:hover:not(:disabled) { border-color: var(--root); }
+button.chip.t-s:hover:not(:disabled) { border-color: var(--suf); }
+button.chip:disabled { opacity: .3; cursor: default; }
+.big-part { align-self: flex-start; padding: 14px 20px; border-radius: 12px; }
+.big-part b { font-size: clamp(1.7rem, 7vw, 2.5rem); }
+.big-part small { font: 500 .72rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.slots { min-height: 62px; border: 1.5px dashed var(--line); border-radius: 10px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.slots .hint { color: var(--muted); font-size: .9rem; padding: 0 6px; }
+.label { margin: 0 0 -6px; font: 500 .72rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+.feedback { border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: var(--sunk); }
+.feedback p { margin: 0; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.eq { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.plus { color: var(--muted); font: 700 1rem var(--mono); }
+.examples { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.examples b { font-family: var(--mono); font-size: .92rem; }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn { border: 1.5px solid var(--line); background: var(--surface); border-radius: 9px; padding: 10px 18px; font-weight: 700; cursor: pointer; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.big { font-size: 1.1rem; padding: 14px 26px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.keyhint { color: var(--muted); font-size: .82rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.toolbar .sep { flex: 1; }
+.seg-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+.seg-btns .btn { padding: 6px 12px; font-size: .88rem; }
+
+.score-big { margin: 0; font: 800 clamp(3rem, 12vw, 4.5rem)/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.score-big span { color: var(--muted); font-weight: 600; font-size: .5em; }
+.dig-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.dig-row i { width: 26px; height: 26px; border-radius: 7px; background: var(--sunk); border: 1.5px solid var(--line); display: grid; place-items: center; font: 700 .8rem var(--mono); font-style: normal; }
+.dig-row i.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.dig-row i.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.missed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.missed li { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+.missed .w { font: 800 1.2rem var(--display); overflow-wrap: anywhere; }
+
+/* Challenges */
+.ch-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 600px) { .ch-grid { grid-template-columns: 1fr 1fr; } }
+.ch { border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ch.done { border-color: var(--gold); background: var(--gold-bg); }
+.ch h3 { margin: 0; font: 800 1.1rem/1.2 var(--display); display: flex; justify-content: space-between; gap: 8px; }
+.ch h3 small { font: 700 .75rem var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.ch.done h3 small { color: var(--gold); }
+.ch p { margin: 0; color: var(--muted); font-size: .92rem; }
+.bar { height: 8px; border-radius: 99px; background: var(--sunk); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.ch.done .bar i { background: var(--gold); }
+
+/* Word parts */
+.gloss input { width: 100%; padding: 10px 14px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
+.cols { display: grid; gap: 20px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cols h3 { margin: 0 0 6px; font: 500 .75rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.cols ul, .found { list-style: none; margin: 0; padding: 0; }
+.cols li { display: flex; flex-direction: column; padding: 5px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.cols li b { font: 700 .88rem var(--mono); }
+.cols li span { color: var(--muted); font-size: .86rem; }
+.col-p h3, .col-p li b { color: var(--pre); } .col-r h3, .col-r li b { color: var(--root); } .col-s h3, .col-s li b { color: var(--suf); }
+.found li { padding: 8px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; }
+.found .w { font: 800 1.1rem var(--display); overflow-wrap: anywhere; }
+.none { color: var(--muted); font-size: .9rem; margin: 0; }
+h2.sec { margin: 0; font: 800 1.4rem/1.2 var(--display); }
+
+/* Body map, word of the day, mistake pile, sound */
+#panel { display: flex; flex-direction: column; gap: 20px; }
+.hdr-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn.mute { padding: 6px 12px; font-size: .85rem; }
+.tag.pile { color: var(--suf); border-color: var(--suf); }
+.wotd .fact { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--gold-bg); }
+.body-grid { display: grid; gap: 20px; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 620px) { .body-grid { grid-template-columns: minmax(0, 230px) minmax(0, 1fr); } }
+.bodysvg { width: 100%; max-width: 230px; display: block; margin: 0 auto; }
+.bodysvg .sil { fill: var(--sunk); }
+.bodysvg .organ, .bodysvg .bone { fill: var(--line); }
+.bodysvg .line { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; }
+.sys-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sys-list li { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sys-top { display: flex; justify-content: space-between; gap: 8px; }
+.sys-top small { font: 700 .75rem var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.sys-got { font: 500 .78rem/1.35 var(--mono); color: var(--root); overflow-wrap: anywhere; }
+
+/* Word games + journal */
+.story-text { margin: 0; font-size: 1.12rem; line-height: 2; }
+.blank { display: inline-block; min-width: 5.5em; border-bottom: 2px solid var(--line); color: transparent; user-select: none; }
+.blank.now { border-color: var(--accent); background: var(--root-bg); border-radius: 4px 4px 0 0; }
+.filled { font: 800 1.15em var(--display); }
+.spell { display: flex; gap: 10px; flex-wrap: wrap; }
+.spell input { flex: 1 1 200px; min-width: 0; padding: 12px 14px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 700 1.2rem var(--mono); }
+.chain-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 500 .85rem var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.chain-row b { color: var(--ink); }
+.rank-big { margin: 0; font: 800 clamp(1.9rem, 6vw, 2.7rem)/1.1 var(--display); color: var(--worm-dark); }
+.ladder { display: flex; flex-wrap: wrap; gap: 6px; }
+.ladder span { font: 500 .74rem var(--mono); padding: 4px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.ladder span.got { border-color: var(--root); color: var(--root); }
+.ladder span.cur { background: var(--root); border-color: var(--root); color: var(--accent-ink); }
+.tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.tile { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tile small { font: 500 .7rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tile b { font: 800 1.5rem/1.15 var(--display); font-variant-numeric: tabular-nums; }
+.tile span { font-size: .82rem; color: var(--muted); }
+.bars { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; height: 120px; }
+.bars .col { display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; min-width: 0; }
+.bars .b { background: var(--line); border-radius: 3px 3px 0 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; max-height: calc(100% - 18px); }
+.bars .b i { display: block; background: var(--accent); }
+.bars small { font: 500 .65rem var(--mono); color: var(--muted); text-align: center; }
+
+/* Death screen */
+.death { position: fixed; inset: 0; z-index: 30; background: rgb(0 0 0 / .6); display: grid; place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.death-card { background: var(--surface); color: var(--ink); border: 2px solid var(--bad); border-radius: 16px; padding: 24px; max-width: 420px; width: 100%;
+  display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; animation: pop .35s ease-out; }
+.death-card h2 { margin: 0; font: 800 2rem/1.1 var(--display); color: var(--bad); }
+.death-card p { margin: 0; }
+#dead-worm { width: 200px; max-width: 100%; }
+@keyframes pop { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.lives { display: block; color: #FF8A9E; letter-spacing: .12em; font-size: 1rem; }
+@media (prefers-reduced-motion: reduce) { .death-card { animation: none; } }
+
+/* Dirt transition between questions */
+.stage { position: relative; }
+.dirt { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; pointer-events: none; z-index: 5; }
+.dirt i { position: absolute; left: 0; right: 0; top: 0; height: 100%; transform: translateY(-115%);
+  background:
+    radial-gradient(circle at 30% 40%, var(--dirt-dark) 0 3px, transparent 3.5px) 0 0 / 31px 27px,
+    radial-gradient(circle at 70% 70%, var(--dirt-light) 0 2px, transparent 2.5px) 0 0 / 23px 19px,
+    radial-gradient(circle at 50% 50%, var(--dirt-dark) 0 1.5px, transparent 2px) 7px 5px / 13px 11px,
+    var(--dirt); }
+.dirt i::before, .dirt i::after { content: ""; position: absolute; left: 0; right: 0; height: 18px;
+  background: radial-gradient(circle at 50% 100%, var(--dirt) 11px, transparent 11.5px) 0 0 / 26px 18px repeat-x; }
+.dirt i::before { top: -17px; }
+.dirt i::after { bottom: -17px; transform: scaleY(-1); }
+.dirt.in i { animation: dirt-in var(--dur, 300ms) cubic-bezier(.5, 0, .9, .6) forwards; }
+.dirt.out i { animation: dirt-out var(--dur, 300ms) cubic-bezier(.3, .1, .8, 1) forwards; }
+@keyframes dirt-in { from { transform: translateY(-115%); } to { transform: translateY(0); } }
+@keyframes dirt-out { from { transform: translateY(0); } to { transform: translateY(115%); } }
+
+.toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--gold-bg); color: var(--ink);
+  border: 1.5px solid var(--gold); border-radius: 12px; padding: 12px 18px; font-weight: 700; box-shadow: 0 6px 24px rgb(0 0 0 / .18); max-width: calc(100vw - 32px); z-index: 20; }
+@media (prefers-reduced-motion: reduce) { .worm-seg { animation: none; } .worm-box.hurt svg { animation: none; } .progress i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="worm-strip" id="wormstrip"><svg id="hworm" viewBox="0 0 400 84" preserveAspectRatio="xMinYMax meet" aria-hidden="true"></svg><span class="worm-len" id="hwormlen"></span></div>
+    <div class="title-row">
+      <h1>Term <span>Worm</span></h1>
+      <div class="hdr-right"><p class="tagline" id="tagline"></p><button class="btn mute" id="mute" type="button"></button></div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#daily" id="tab-daily">Daily Dig</a>
+    <a href="#free" id="tab-free">Free for All</a>
+    <a href="#rush" id="tab-rush">Worm Rush</a>
+    <a href="#games" id="tab-games">Word Games</a>
+    <a href="#challenges" id="tab-challenges">Challenges</a>
+    <a href="#body" id="tab-body">Body Map</a>
+    <a href="#journal" id="tab-journal">Journal</a>
+    <a href="#parts" id="tab-parts">Word Parts</a>
+  </nav>
+
+  <div class="stage"><main id="panel"></main><div class="dirt" id="dirt" hidden aria-hidden="true"><i></i></div></div>
+  <div class="worm-box" id="wormbox"><svg id="worm" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><span class="dig-chip" id="depth"></span><span class="dig-chip right" id="wormlen"></span></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<div class="death" id="death" hidden role="dialog" aria-modal="true" aria-labelledby="death-title">
+  <div class="death-card"><svg id="dead-worm" viewBox="0 0 220 70" aria-hidden="true"></svg><h2 id="death-title">Your worm died!</h2><p id="death-msg"></p>
+  <button class="btn primary big" id="respawn" type="button">Respawn and dig on</button></div>
+</div>
+
+<script>
+/* ================= DATA ================= */
+// Prefixes: id:display:meaning
+const PREFIX = `a:a-, an-:without, not
+hyper:hyper-:above normal, too much
+hypo:hypo-:below normal, too little
+endo:endo-:within, inside
+dia:dia-:through
+hemi:hemi-:half
+dys:dys-:difficult, painful, bad
+tachy:tachy-:fast
+brady:brady-:slow
+poly:poly-:many, much
+peri:peri-:around
+sub:sub-:under, below
+inter:inter-:between
+epi:epi-:on, above
+neo:neo-:new
+micro:micro-:small
+macro:macro-:large
+olig:oligo-:few, too little
+quadri:quadri-:four`;
+
+// Roots: id:meaning:kind[:vowel form:consonant form:display]
+// kind o=organ or body part, h=hollow organ or tube, b=bone, f=sac or space, j=joint, x=not used to build terms. L=has a medical specialty
+const ROOTS = `aden:gland:o
+adren:adrenal gland:o
+alveol:air sac of the lung:o
+angi:blood vessel:h
+anus:anus:h:an:ano:an/o
+aort:aorta:h
+appendic:appendix:h
+arteri:artery:h
+arthr:joint:j
+atri:atrium of the heart:o
+axill:armpit:o
+balan:glans penis:o
+blephar:eyelid:o
+brachi:arm:o
+bronch:bronchus (large airway):h
+bronchiol:bronchiole (small airway):h
+bucc:cheek:o
+burs:bursa (cushion sac in a joint):f
+calcane:heel bone:b
+carp:wrist bones:b
+cardi:heart:oL:card:cardio:cardi/o
+cec:cecum (start of the colon):h
+cephal:head:o
+cerebell:cerebellum:o
+cerebr:cerebrum (main part of the brain):o
+cervic:neck or cervix:o
+cheil:lip:o
+choledoch:common bile duct:h
+cholangi:bile duct:h
+cholecyst:gallbladder:h
+chondr:cartilage:o
+chir:hand:o
+choroid:choroid (blood layer of the eye):o
+clavicul:collarbone:b
+coccyg:tailbone:b
+cochle:cochlea (hearing organ):o
+col:colon (large intestine):h:col:colo:col/o, colon/o
+colp:vagina:h
+conjunctiv:conjunctiva (lining of the eyelid):o
+core:pupil:o:cor:coreo:core/o
+corne:cornea:o
+cost:rib:b
+crani:skull:b
+cyst:urinary bladder:h
+dacryocyst:tear sac:f
+dactyl:finger or toe:o
+dent:tooth:o
+derm:skin:oL:dermat:dermato:derm/o, dermat/o
+disk:disc between the vertebrae:o
+duoden:duodenum (first part of the small intestine):h
+dur:dura mater (outer brain covering):f
+encephal:brain:o
+enter:small intestine:h
+epididym:epididymis:h
+epiglott:epiglottis:o
+episi:vulva (in childbirth procedures):o
+esophag:esophagus (food pipe):h
+faci:face:o
+fasci:fascia (wrapping around muscles):o
+femor:thigh bone:b
+fibul:fibula (thin shin bone):b
+gangli:ganglion (nerve cluster):o
+gastr:stomach:hL
+gingiv:gums:o
+glomerul:glomerulus (kidney filter):o
+gloss:tongue:o
+gnath:jaw:b
+hepat:liver:oL
+hidraden:sweat gland:o
+humer:humerus (upper arm bone):b
+hypophys:pituitary gland:o
+hyster:uterus:h
+ile:ileum (end of the small intestine):h
+ili:ilium (hip bone):b
+inguin:groin:o
+irid:iris:o
+ischi:ischium (sitting bone):b
+jejun:jejunum (middle of the small intestine):h
+kerat:cornea:o
+labi:lip:o
+labyrinth:inner ear:o
+lacrim:tear duct:h
+lamin:lamina (back arch of a vertebra):b
+lapar:abdominal wall:o
+laryng:larynx (voice box):hL
+lingu:tongue:o
+lob:lobe:o
+lumb:lower back:o
+lymphaden:lymph node:o
+lymphangi:lymph vessel:h
+mamm:breast:o
+mandibul:lower jaw:b
+mast:breast:o
+mastoid:mastoid bone (behind the ear):b
+maxill:upper jaw:b
+mediastin:mediastinum (middle of the chest):f
+mening:meninges (brain coverings):f
+metacarp:hand bones:b
+metatars:foot bones:b
+metr:uterus:h
+muscul:muscle:o
+my:muscle:o
+myel:spinal cord or bone marrow:o
+myring:eardrum:o
+nas:nose:o
+nephr:kidney:oL
+neur:nerve:oL
+ocul:eye:o
+odont:tooth:o
+omphal:navel:o
+onych:nail:o
+oophor:ovary:o
+ophthalm:eye:oL
+orch:testis:o:orch:orchio:orchi/o
+oste:bone:b
+ot:ear:oL
+ovari:ovary:o
+palat:palate (roof of the mouth):o
+pancreat:pancreas:o
+parathyroid:parathyroid gland:o
+patell:kneecap:b
+pelv:pelvis:b:pelv:pelvi:pelv/i
+perine:perineum:o
+periton:peritoneum (belly lining):f:periton:peritoneo:peritone/o
+phalang:finger or toe bones:b
+phall:penis:o
+pharyng:pharynx (throat):h
+phleb:vein:h
+phren:diaphragm:o
+pleur:pleura (lining of the lungs):f
+pneumon:lung:o
+pod:foot:o
+proct:rectum and anus:hL
+prostat:prostate gland:o
+pulmon:lung:oL
+pupill:pupil:o
+pyel:renal pelvis (kidney basin):h
+pylor:pylorus (stomach outlet):h
+radi:radius (forearm bone):b
+radicul:nerve root:o
+rect:rectum:h
+retin:retina:o
+rhin:nose:oL
+sacr:sacrum:b
+salping:fallopian tube:h
+scapul:shoulder blade:b
+scler:sclera (white of the eye):o
+sialaden:salivary gland:o
+sigmoid:sigmoid colon:h
+sinus:sinus:f
+splen:spleen:o
+spondyl:vertebra:b
+stern:sternum (breastbone):b
+stomat:mouth:h
+synovi:synovial membrane (joint lining):f
+tars:ankle bones:b
+tendin:tendon:o:tendin:tendino:ten/o, tendin/o
+thorac:chest:f
+thym:thymus gland:o
+thyroid:thyroid gland:o
+tibi:tibia (shin bone):b
+tonsill:tonsil:o
+trache:trachea (windpipe):h
+tympan:eardrum:o
+uln:ulna (forearm bone):b
+ureter:ureter:h
+urethr:urethra:h
+uve:uvea (middle layer of the eye):o
+uvul:uvula:o
+vagin:vagina:h
+valvul:heart valve:o
+vas:vas deferens:h
+ven:vein:h
+ventricul:ventricle:o
+vertebr:vertebra:b
+vesicul:seminal vesicle:o
+vitre:vitreous body (eye jelly):o
+vulv:vulva:o
+acetabul:hip socket:b
+acromi:acromion (tip of the shoulder blade):b
+adenoid:adenoids:o
+aponeur:aponeurosis (flat tendon sheet):o
+arteriol:arteriole (small artery):h
+auricul:outer ear:o
+capsul:capsule around a joint or organ:o
+carotid:carotid artery:h
+clitor:clitoris:o
+condyl:condyle (rounded end of a bone):b
+coronar:coronary artery:h
+cortic:cortex (outer layer):o
+cycl:ciliary body of the eye:o
+dacryoaden:tear gland:o
+digit:finger or toe:o
+diverticul:diverticulum (pouch in the gut wall):h
+dors:back:o
+endometri:endometrium (lining of the uterus):o
+epicondyl:epicondyle (bump on the end of a bone):b
+epiderm:epidermis (outer skin layer):o
+episcler:episclera (outer layer of the eye white):o
+frenul:frenulum (small fold of tissue):o
+glott:glottis (vocal cord opening):o
+gonad:gonad (sex gland):o
+hippocamp:hippocampus (memory center of the brain):o
+hymen:hymen:o
+hypothalam:hypothalamus:o
+ligament:ligament:o
+medull:medulla (inner part of an organ):o
+menisc:meniscus (knee cartilage):o
+mesenter:mesentery (tissue holding the intestines):o
+mucos:mucous membrane:o
+myocardi:myocardium (heart muscle):o
+myometri:myometrium (muscle of the uterus):o
+nasopharyng:nasopharynx (upper throat behind the nose):h
+occipit:back of the head:o
+olecran:olecranon (point of the elbow):b
+oment:omentum (fatty apron in the belly):o
+orbit:eye socket:b
+ossicul:ear bones:b
+papill:nipple or small bump:o
+parotid:parotid gland:o
+pericardi:pericardium (sac around the heart):f
+periost:periosteum (bone covering):o
+phak:lens of the eye:o
+pineal:pineal gland:o
+placent:placenta:o
+prepuc:foreskin:o
+pub:pubic bone:b
+rachi:spine:b
+ren:kidney:o
+saphen:saphenous vein (long leg vein):h
+sept:septum (dividing wall):o
+sphenoid:sphenoid bone:b
+sphincter:sphincter (ring muscle):o
+staped:stapes (stirrup bone of the ear):b
+symphys:symphysis (cartilage joint):j
+test:testis:o
+thalam:thalamus:o
+trachel:neck of the uterus:o
+trigon:trigone (base of the bladder):o
+turbin:turbinate (nose bone):b
+umbilic:navel:o
+ungu:nail:o
+uter:uterus:h
+varic:varicose vein:h
+vesic:urinary bladder:h
+vestibul:vestibule (balance organ of the inner ear):o
+xiph:xiphoid (tip of the breastbone):b
+zygomat:cheekbone:b
+glyc:sugar:x
+lip:fat:x
+melan:black, dark:x
+electr:electricity:x
+leuk:white:x
+erythr:red:x
+thromb:clot:x
+cyt:cell:x
+por:pore, small hole:x
+hem:blood:x:hem:hemo:hem/o, hemat/o
+chole:bile, gall:x:chol:chole:chol/e
+cutane:skin:x
+nat:birth:x
+path:disease:x
+calc:calcium:x
+kal:potassium:x
+natr:sodium:x
+lipid:fat, lipid:x
+protein:protein:x
+cyan:blue:x
+crin:to secrete (release):x
+vascul:blood vessel:x
+amni:amnion (sac around an unborn baby):x
+pneum:air, lung:x
+men:menstruation (periods):x
+noct:night:x
+ur:urine:x`;
+
+// Suffixes: id:display:text:meaning:kinds used for building:definition pattern (X = the root's meaning)
+const SUFFIX = `itis:-itis:itis:inflammation:ohbfj:inflammation of the X
+algia:-algia:algia:pain:ohbfj:pain in the X
+dynia:-dynia:dynia:pain:ohbj:pain in the X
+ectomy:-ectomy:ectomy:surgical removal:ohbfj:surgical removal of all or part of the X
+tomy:-tomy (-otomy):tomy:cutting into:ohbfj:a surgical cut into the X
+stomy:-stomy (-ostomy):stomy:surgical opening:h:a surgical opening into the X
+pathy:-pathy:pathy:disease:ohbj:disease of the X
+oma:-oma:oma:tumor, mass:ohbf:a tumor (growth) of the X
+osis:-osis:osis:abnormal condition:ohb:an abnormal condition of the X
+plasty:-plasty:plasty:surgical repair:ohbj:surgical repair of the X
+rrhaphy:-rrhaphy:rrhaphy:surgical stitching:ohf:surgical stitching of the X
+graphy:-graphy:graphy:process of recording or imaging:ohbfj:imaging (recording pictures) of the X
+gram:-gram:gram:record, picture:ohbfj:an image (record) of the X
+scopy:-scopy:scopy:looking inside with a scope:ohfj:looking inside the X with a scope
+scope:-scope:scope:instrument for looking inside:ohfj:an instrument for looking inside the X
+megaly:-megaly:megaly:enlargement:o:enlargement of the X
+malacia:-malacia:malacia:softening:ob:softening of the X
+sclerosis:-sclerosis:sclerosis:hardening:oh:hardening of the X
+fibrosis:-fibrosis:fibrosis:scarring with fibrous tissue:oh:scarring (fibrous tissue) in the X
+rrhagia:-rrhagia:rrhagia:bursting forth of blood:oh:heavy bleeding from the X
+rrhexis:-rrhexis:rrhexis:rupture:oh:rupture (tearing open) of the X
+ptosis:-ptosis:ptosis:drooping, falling:o:drooping or sagging of the X
+pexy:-pexy:pexy:surgical fixation:oh:surgically fixing the X in place
+cele:-cele:cele:hernia, bulge:oh:a hernia (bulge) of the X
+edema:-edema:edema:swelling with fluid:o:swelling (fluid build-up) of the X
+plegia:-plegia:plegia:paralysis:oh:paralysis of the X
+ectopia:-ectopia:ectopia:displacement:o:the X sitting in the wrong place
+stenosis:-stenosis:stenosis:narrowing:h:narrowing of the X
+spasm:-spasm:spasm:sudden tightening:h:a spasm (sudden tightening) of the X
+ectasis:-ectasis:ectasis:widening, stretching:h:widening (stretching) of the X
+lithiasis:-lithiasis:lithiasis:stones:h:stones in the X
+centesis:-centesis:centesis:surgical puncture to remove fluid:fj:a needle puncture to draw fluid from the X
+desis:-desis:desis:surgical fusion:j:surgical fusing (stiffening) of the X
+clasis:-clasis:clasis:surgical breaking:b:surgical breaking of the X
+logy:-logy:logy:study of:L:the study of the X
+logist:-logist:logist:specialist:L:a doctor who specializes in the X
+metry:-metry:metry:measurement:ohb:measurement of the X
+lysis:-lysis:lysis:surgical freeing, breaking down:oh:surgically freeing (loosening) the X
+emia:-emia:emia:blood condition:-:
+rrhea:-rrhea:rrhea:flow, discharge:oh:discharge (flow) from the X
+cyte:-cyte:cyte:cell:-:
+penia:-penia:penia:too few, shortage:-:
+pnea:-pnea:pnea:breathing:-:
+ia:-ia, -y:ia:condition:-:
+uria:-uria:uria:urine condition:-:
+ous:-ous:ous:relating to:-:
+al:-al:al:relating to:-:
+ic:-ic:ic:relating to:-:
+ar:-ar, -ary:ar:relating to:-:
+ism:-ism:ism:condition, state:-:
+trophy:-trophy:trophy:growth, nourishment:-:
+phagia:-phagia:phagia:eating, swallowing:-:
+phasia:-phasia:phasia:speech:-:
+dipsia:-dipsia:dipsia:thirst:-:
+paresis:-paresis:paresis:weakness, partial paralysis:-:
+kinesia:-kinesia:kinesia:movement:-:
+emesis:-emesis:emesis:vomiting:-:
+ptysis:-ptysis:ptysis:spitting, coughing up:-:
+tension:-tension:tension:pressure:-:
+thorax:-thorax:thorax:chest:-:`;
+
+// Real-world terms: spelling split into parts | part ids | plain meaning
+const REAL = `gastr|itis#gastr itis#inflammation of the stomach
+hepat|itis#hepat itis#inflammation of the liver
+arthr|itis#arthr itis#inflammation of a joint
+nephr|ectomy#nephr ectomy#surgical removal of a kidney
+cardio|logy#cardi logy#the study of the heart
+neuro|logy#neur logy#the study of nerves and the nervous system
+dermato|logy#derm logy#the study of the skin
+neur|algia#neur algia#pain along a nerve
+my|algia#my algia#muscle pain
+cephal|algia#cephal algia#headache
+ot|algia#ot algia#earache
+cardio|megaly#cardi megaly#an enlarged heart
+hepato|megaly#hepat megaly#an enlarged liver
+spleno|megaly#splen megaly#an enlarged spleen
+gastro|scopy#gastr scopy#looking inside the stomach with a scope
+colono|scopy#col scopy#looking inside the colon with a scope
+endo|scopy#endo scopy#looking inside the body with a scope
+arthro|scopy#arthr scopy#looking inside a joint with a scope
+laparo|scopy#lapar scopy#looking inside the belly with a scope through a small cut
+cranio|tomy#crani tomy#a surgical cut into the skull
+colo|stomy#col stomy#a surgical opening from the colon to the outside of the belly
+tracheo|stomy#trache stomy#a surgical opening into the windpipe to help breathing
+an|emia#a emia#too few red blood cells or too little hemoglobin
+leuk|emia#leuk emia#a cancer of the blood-forming cells, often too many white blood cells
+hyper|glyc|emia#hyper glyc emia#too much sugar in the blood
+hypo|glyc|emia#hypo glyc emia#too little sugar in the blood
+hyper|calc|emia#hyper calc emia#too much calcium in the blood
+hypo|calc|emia#hypo calc emia#too little calcium in the blood
+hyper|kal|emia#hyper kal emia#too much potassium in the blood
+hypo|kal|emia#hypo kal emia#too little potassium in the blood
+hyper|natr|emia#hyper natr emia#too much sodium in the blood
+hypo|natr|emia#hypo natr emia#too little sodium in the blood
+hyper|lipid|emia#hyper lipid emia#too much fat (lipids) in the blood
+neuro|pathy#neur pathy#disease or damage of the nerves
+cardio|myo|pathy#cardi my pathy#disease of the heart muscle
+lip|oma#lip oma#a harmless lump of fat tissue
+melan|oma#melan oma#a cancer of the dark pigment cells of the skin
+rhino|plasty#rhin plasty#surgical repair or reshaping of the nose
+angio|plasty#angi plasty#widening a narrowed blood vessel
+arthro|plasty#arthr plasty#surgical repair or replacement of a joint
+electro|cardio|gram#electr cardi gram#a record of the heart's electrical activity (ECG)
+mammo|graphy#mamm graphy#x-ray imaging of the breast
+rhino|rrhea#rhin rrhea#a runny nose
+dia|rrhea#dia rrhea#frequent loose or watery stools
+dys|meno|rrhea#dys men rrhea#painful periods
+a|meno|rrhea#a men rrhea#no menstrual periods
+leuko|cyte#leuk cyte#a white blood cell
+erythro|cyte#erythr cyte#a red blood cell
+thrombo|cyto|penia#thromb cyt penia#too few platelets (clotting cells) in the blood
+leuko|penia#leuk penia#too few white blood cells
+osteo|por|osis#oste por osis#a condition of thin, porous, fragile bones
+cyan|osis#cyan osis#bluish skin from too little oxygen
+hemi|plegia#hemi plegia#paralysis of one side of the body
+quadri|plegia#quadri plegia#paralysis of all four limbs
+hemi|paresis#hemi paresis#weakness of one side of the body
+a|pnea#a pnea#a pause in breathing
+dys|pnea#dys pnea#difficult or labored breathing
+tachy|pnea#tachy pnea#abnormally fast breathing
+brady|pnea#brady pnea#abnormally slow breathing
+tachy|card|ia#tachy cardi ia#a fast heart rate
+brady|card|ia#brady cardi ia#a slow heart rate
+brady|kinesia#brady kinesia#slowness of movement
+dys|phagia#dys phagia#difficulty swallowing
+a|phasia#a phasia#loss of the ability to speak or understand language
+poly|dipsia#poly dipsia#extreme thirst
+micro|cephal|y#micro cephal ia#an abnormally small head
+hemat|uria#hem uria#blood in the urine
+poly|uria#poly uria#passing large amounts of urine
+olig|uria#olig uria#passing very little urine
+an|uria#a uria#passing no urine
+noct|uria#noct uria#waking at night to urinate
+dys|uria#dys uria#painful urination
+glycos|uria#glyc uria#sugar in the urine
+protein|uria#protein uria#protein in the urine
+hemat|emesis#hem emesis#vomiting blood
+hemo|ptysis#hem ptysis#coughing up blood
+hyper|tension#hyper tension#high blood pressure
+hypo|tension#hypo tension#low blood pressure
+hypo|thyroid|ism#hypo thyroid ism#an underactive thyroid gland
+hyper|thyroid|ism#hyper thyroid ism#an overactive thyroid gland
+a|trophy#a trophy#wasting away (shrinking) of a body tissue
+hyper|trophy#hyper trophy#overgrowth (enlargement) of a body tissue
+peri|card|itis#peri cardi itis#inflammation of the sac around the heart
+endo|card|itis#endo cardi itis#inflammation of the inner lining of the heart
+encephal|itis#encephal itis#inflammation of the brain
+mening|itis#mening itis#inflammation of the coverings of the brain and spinal cord
+ot|itis#ot itis#inflammation of the ear
+phleb|itis#phleb itis#inflammation of a vein
+cyst|itis#cyst itis#inflammation of the bladder
+gloss|itis#gloss itis#inflammation of the tongue
+laryng|itis#laryng itis#inflammation of the voice box
+pharyng|itis#pharyng itis#a sore, inflamed throat
+tonsill|itis#tonsill itis#inflammation of the tonsils
+bronch|itis#bronch itis#inflammation of the large airways
+appendic|itis#appendic itis#inflammation of the appendix
+gingiv|itis#gingiv itis#inflammation of the gums
+dermat|itis#derm itis#inflammation of the skin
+sinus|itis#sinus itis#inflammation of the sinuses
+conjunctiv|itis#conjunctiv itis#pink eye, inflammation of the eyelid lining
+gastro|enter|itis#gastr enter itis#stomach bug, inflammation of the stomach and intestines
+osteo|arthr|itis#oste arthr itis#wear-and-tear disease of the joints
+osteo|myel|itis#oste myel itis#infection of a bone and its marrow
+hyster|ectomy#hyster ectomy#surgical removal of the uterus
+mast|ectomy#mast ectomy#surgical removal of a breast
+chole|cyst|ectomy#chole cyst ectomy#surgical removal of the gallbladder
+tonsill|ectomy#tonsill ectomy#surgical removal of the tonsils
+append|ectomy#appendic ectomy#surgical removal of the appendix
+thyroid|ectomy#thyroid ectomy#surgical removal of the thyroid gland
+nephro|lithiasis#nephr lithiasis#kidney stones
+chole|lithiasis#chole lithiasis#gallstones
+thoraco|centesis#thorac centesis#draining fluid from around the lungs with a needle
+amnio|centesis#amni centesis#drawing fluid from the sac around an unborn baby with a needle
+arthro|centesis#arthr centesis#draining fluid from a joint with a needle
+pneumo|thorax#pneum thorax#air in the chest that collapses a lung
+hemo|thorax#hem thorax#blood in the chest around a lung
+sub|cutane|ous#sub cutane ous#beneath the skin
+inter|cost|al#inter cost al#between the ribs
+epi|gastr|ic#epi gastr ic#the upper middle belly, above the stomach
+neo|nat|al#neo nat al#relating to a newborn baby
+peri|odont|al#peri odont al#around a tooth (the gums and bone)
+cardio|vascul|ar#cardi vascul ar#relating to the heart and blood vessels
+cardio|pulmon|ary#cardi pulmon ar#relating to the heart and lungs
+ophthalmo|logy#ophthalm logy#the study of the eye
+gastro|entero|logy#gastr enter logy#the study of the stomach and intestines
+endo|crino|logy#endo crin logy#the study of hormone glands
+cyto|logy#cyt logy#the study of cells
+patho|logy#path logy#the study of disease
+hemato|logy#hem logy#the study of blood
+nephro|logy#nephr logy#the study of the kidneys
+hepato|spleno|megaly#hepat splen megaly#an enlarged liver and spleen
+blepharo|ptosis#blephar ptosis#a drooping upper eyelid
+hemi|col|ectomy#hemi col ectomy#surgical removal of half of the colon
+meningo|cele#mening cele#a bulge of the brain coverings through a gap in the skull or spine
+cholecyst|itis#cholecyst itis#inflammation of the gallbladder
+pancreat|itis#pancreat itis#inflammation of the pancreas
+splen|ectomy#splen ectomy#surgical removal of the spleen
+gastr|ectomy#gastr ectomy#surgical removal of all or part of the stomach
+oste|oma#oste oma#a harmless bone growth
+chondr|oma#chondr oma#a harmless growth of cartilage
+my|oma#my oma#a harmless growth of muscle, often in the uterus
+aden|oma#aden oma#a harmless growth of gland tissue
+lymphadeno|pathy#lymphaden pathy#swollen or diseased lymph nodes
+retino|pathy#retin pathy#disease of the retina
+oto|scope#ot scope#an instrument for looking into the ear
+ophthalmo|scope#ophthalm scope#an instrument for looking into the eye`;
+
+/* ================= BUILD THE TERM LIST ================= */
+const P = {}; // id -> [display, type, meaning]
+PREFIX.split('\n').forEach(l => { const [id, d, m] = l.split(':'); P[id] = [d, 'p', m]; });
+const R = {};
+ROOTS.split('\n').forEach(l => {
+  const [id, m, kind, v, c, d] = l.split(':');
+  R[id] = { id, m, kinds: kind.replace('L', ''), L: kind.includes('L'), v: v || id, c: c || (id + 'o'), d: d || (id + '/o') };
+  P[id] = [R[id].d, 'r', m];
+});
+const S = {};
+SUFFIX.split('\n').forEach(l => {
+  const [id, d, text, m, kinds, tpl] = l.split(':');
+  S[id] = { id, text, kinds, tpl }; P[id] = [d, 's', m];
+});
+
+const TERMS = [], BYWORD = new Map();
+function addTerm(seg, ids, def, real) {
+  const word = seg.join('');
+  if (BYWORD.has(word)) return;
+  const t = { seg, ids, def, word, real };
+  TERMS.push(t); BYWORD.set(word, t);
+}
+REAL.split('\n').forEach(l => { const [seg, ids, def] = l.split('#'); addTerm(seg.split('|'), ids.split(' '), def, true); });
+const REAL_COUNT = TERMS.length;
+
+// Built terms: join root + suffix by the combining-vowel rule (drop the o before a suffix that starts with a vowel).
+const vowelStart = s => /^[aeiou]/.test(s);
+for (const r of Object.values(R)) {
+  if (r.kinds === 'x') continue;
+  for (const s of Object.values(S)) {
+    const fits = s.kinds === 'L' ? r.L : [...r.kinds].some(k => s.kinds.includes(k));
+    if (!fits || s.kinds === '-') continue;
+    const form = vowelStart(s.text) ? r.v : r.c;
+    addTerm([form, s.text], [r.id, s.id], s.tpl.replace('X', r.m), false);
+  }
+  if (/[oh]/.test(r.kinds)) addTerm(['peri', r.v, 'itis'], ['peri', r.id, 'itis'], `inflammation of the tissue around the ${r.m}`, false);
+  if (r.kinds.includes('h')) addTerm(['endo', r.v, 'itis'], ['endo', r.id, 'itis'], `inflammation of the inner lining of the ${r.m}`, false);
+  if (/[ohb]/.test(r.kinds)) addTerm(['hemi', r.v, 'ectomy'], ['hemi', r.id, 'ectomy'], `surgical removal of half of the ${r.m}`, false);
+}
+const REAL_TERMS = TERMS.slice(0, REAL_COUNT);
+const BYIDS = new Map(); TERMS.forEach(t => { const k = t.ids.join(' '); (BYIDS.get(k) || BYIDS.set(k, []).get(k)).push(t); });
+const BYPART = new Map(); TERMS.forEach(t => t.ids.forEach(id => (BYPART.get(id) || BYPART.set(id, []).get(id)).push(t)));
+const PART_IDS = Object.keys(P).filter(id => BYPART.has(id));
+const REAL_PARTS = [...new Set(REAL_TERMS.flatMap(t => t.ids))];
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const panel = $('#panel');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const fmt = n => n.toLocaleString('en-US');
+function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(a, rnd = Math.random) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pick = (a, rnd = Math.random) => a[rnd() * a.length | 0];
+function today(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function hashStr(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('tw-' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('tw-' + k, JSON.stringify(v)); } catch {} }
+};
+const stats = Object.assign({ correct: 0, answered: 0, bestStreak: 0, itis: 0, surgery: 0, built: 0, roots: [], rushBest: 0, digsDone: 0, digPerfect: 0, digStreak: 0, lastDig: '', freeCount: 0, depth: 0, mistakes: [], cleared: 0, days: {}, missCount: {}, bestChain: 0, stories: 0, spelled: 0, deaths: 0, done: [] }, store.get('stats', {}));
+let streak = 0, wrongRow = 0;
+const LIVES = 4;
+
+/* ================= QUESTIONS ================= */
+function makeQ(kind, item, rnd = Math.random, pool = TERMS) {
+  if (kind === 'decode') {
+    const t = item;
+    const near = shuffle(t.ids.flatMap(id => BYPART.get(id) || []).filter(o => o !== t && o.def !== t.def), rnd);
+    const defs = [];
+    for (const o of near) { if (defs.length >= 2) break; if (!defs.includes(o.def)) defs.push(o.def); }
+    while (defs.length < 3) { const o = pick(pool, rnd); if (o.def !== t.def && !defs.includes(o.def)) defs.push(o.def); }
+    const options = shuffle([t.def, ...defs], rnd);
+    return { kind, t, options, correct: options.indexOf(t.def), chosen: null };
+  }
+  if (kind === 'parts') {
+    const id = item, [, type, meaning] = P[id];
+    const same = shuffle(PART_IDS.filter(k => k !== id && P[k][1] === type && P[k][2] !== meaning), rnd);
+    const ms = [];
+    for (const k of same) { if (ms.length >= 3) break; if (!ms.includes(P[k][2])) ms.push(P[k][2]); }
+    const options = shuffle([meaning, ...ms], rnd);
+    return { kind, part: id, options, correct: options.indexOf(meaning), chosen: null };
+  }
+  const t = item, extra = [];
+  for (const id of t.ids) {
+    const type = P[id][1];
+    const cands = shuffle(PART_IDS.filter(k => P[k][1] === type && !t.ids.includes(k) && !extra.includes(k)), rnd);
+    extra.push(...cands.slice(0, t.ids.length === 2 ? 2 : 1));
+  }
+  return { kind: 'build', t, bank: shuffle([...t.ids, ...extra].slice(0, 8), rnd), placed: [], result: null };
+}
+const isDone = q => q && (q.kind === 'build' || q.kind === 'spell' ? q.result !== null : q.chosen !== null);
+
+function record(ok, q) {
+  stats.answered++;
+  const key = q.t ? 't:' + q.t.word : 'p:' + q.part;
+  const m = stats.mistakes.find(x => x.k === key);
+  if (ok && m && --m.need <= 0) { stats.mistakes.splice(stats.mistakes.indexOf(m), 1); stats.cleared++; }
+  if (!ok) { if (m) m.need = 2; else stats.mistakes.push({ k: key, need: 2, kind: q.kind }); if (stats.mistakes.length > 200) stats.mistakes.shift(); }
+  const day = stats.days[today()] || (stats.days[today()] = { a: 0, c: 0 });
+  day.a++; if (ok) day.c++; else stats.missCount[key] = (stats.missCount[key] || 0) + 1;
+  if (ok) {
+    stats.correct++; streak++; stats.bestStreak = Math.max(stats.bestStreak, streak);
+    dig();
+    const ids = q.t ? q.t.ids : [q.part];
+    if (ids.includes('itis')) stats.itis++;
+    if (ids.some(i => ['ectomy', 'tomy', 'stomy', 'plasty', 'rrhaphy', 'pexy', 'desis', 'clasis', 'centesis'].includes(i))) stats.surgery++;
+    if (q.kind === 'build') stats.built++;
+    ids.filter(i => P[i][1] === 'r' && !stats.roots.includes(i)).forEach(i => stats.roots.push(i));
+  } else streak = 0;
+  sound(ok ? 'right' : 'wrong');
+  wrongRow = ok ? 0 : wrongRow + 1;
+  drawWorm(!ok);
+  saveStats();
+  if (wrongRow >= LIVES) die();
+}
+function saveStats() { store.set('stats', stats); checkChallenges(); renderTagline(); }
+
+/* ================= RENDER A QUESTION ================= */
+function chip(id, tag = 'span', attrs = '') { const [d, t, m] = P[id]; return `<${tag} class="chip t-${t}" ${attrs}><b>${esc(d)}</b><small>${esc(m)}</small></${tag}>`; }
+const colored = t => t.seg.map((s, i) => `<span class="seg-${P[t.ids[i]][1]}">${esc(s)}</span>`).join('<span class="dot">·</span>');
+const equation = t => `<div class="eq">${t.ids.map(id => chip(id)).join('<span class="plus">+</span>')}</div>`;
+const termTag = t => t.real ? '<span class="tag real">Real-world term</span>' : '<span class="tag" title="Made with the word-part rules. Not every built term is in everyday use.">Built term</span>';
+
+function opts(q) {
+  return `<div class="opts">${q.options.map((o, k) => {
+    let c = ''; if (q.chosen !== null) c = k === q.correct ? 'right' : k === q.chosen ? 'wrong' : 'fade';
+    return `<button class="opt ${c}" id="opt-${k}" data-act="choose" data-k="${k}" ${q.chosen !== null ? 'disabled' : ''}><kbd>${k + 1}</kbd><span>${esc(cap(o))}</span></button>`;
+  }).join('')}</div>`;
+}
+
+function questionHTML(q, after = '', quick = false) {
+  let h = '';
+  if (q.kind === 'decode') {
+    h += `<p class="ask">What does this term mean? ${termTag(q.t)}</p><h2 class="term">${q.chosen !== null ? colored(q.t) : esc(q.t.word)}</h2>${opts(q)}`;
+    if (q.chosen !== null && !quick) h += `<div class="feedback"><p class="verdict ${q.chosen === q.correct ? 'ok' : 'bad'}">${q.chosen === q.correct ? 'Correct!' : 'Not quite.'} ${esc(q.t.word)} means ${esc(q.t.def)}.</p>${equation(q.t)}</div>${after}`;
+    else if (q.chosen === null) h += `<span class="keyhint">Press 1 to 4 to answer.</span>`;
+  } else if (q.kind === 'parts') {
+    const [d, type, m] = P[q.part];
+    h += `<p class="ask">What does this word part mean?</p><div class="chip big-part t-${type}"><small>${{ p: 'prefix', r: 'root', s: 'suffix' }[type]}</small><b>${esc(d)}</b></div>${opts(q)}`;
+    if (q.chosen !== null && !quick) {
+      const ex = (BYPART.get(q.part) || []).slice().sort((a, b) => b.real - a.real).slice(0, 3);
+      h += `<div class="feedback"><p class="verdict ${q.chosen === q.correct ? 'ok' : 'bad'}">${q.chosen === q.correct ? 'Correct!' : 'Not quite.'} ${esc(d)} means ${esc(m)}.</p>
+        <p>You will see it in:</p><ul class="examples">${ex.map(t => `<li><b>${esc(t.word)}</b>: ${esc(t.def)}</li>`).join('')}</ul></div>${after}`;
+    } else if (q.chosen === null) h += `<span class="keyhint">Press 1 to 4 to answer.</span>`;
+  } else {
+    const done = q.result !== null;
+    h += `<p class="ask">Build the term for: ${termTag(q.t)}</p><p class="def-prompt">${esc(cap(q.t.def))}</p>
+      <div class="slots">${q.placed.length ? q.placed.map((bi, pi) => chip(q.bank[bi], 'button', `data-act="unplace" data-pi="${pi}" id="slot-${pi}" ${done ? 'disabled' : ''}`)).join('')
+        : '<span class="hint">Tap the parts in order: prefix, root, suffix.</span>'}</div>`;
+    if (!done) h += `<p class="label">Word parts</p><div class="chips">${q.bank.map((id, bi) => chip(id, 'button', `data-act="place" data-bi="${bi}" id="bank-${bi}" ${q.placed.includes(bi) ? 'disabled' : ''}`)).join('')}</div>
+      <div class="actions"><button class="btn primary" id="check" data-act="check" ${q.placed.length ? '' : 'disabled'}>Check</button><button class="btn" id="clear" data-act="clear" ${q.placed.length ? '' : 'disabled'}>Clear</button><span class="keyhint">Enter checks</span></div>`;
+    else h += `<div class="feedback"><p class="verdict ${q.result ? 'ok' : 'bad'}">${q.result ? 'Correct!' : 'Not quite.'} The term is</p><h2 class="term">${colored(q.t)}</h2>${equation(q.t)}</div>${after}`;
+  }
+  return h;
+}
+const nextBtn = (label = 'Next') => `<div class="actions"><button class="btn primary" id="next" data-act="next">${label}</button><span class="keyhint">or press Enter</span></div>`;
+
+function answerChoice(q, k) { if (!q || !q.options || q.chosen !== null || k >= q.options.length) return null; q.chosen = k; return k === q.correct; }
+function answerBuild(q) {
+  if (!q || q.kind !== 'build' || q.result !== null || !q.placed.length) return null;
+  const key = q.placed.map(i => q.bank[i]).join(' ');
+  q.result = (BYIDS.get(key) || []).some(t => t.def === q.t.def); // accepts synonyms such as -algia and -dynia
+  return q.result;
+}
+
+/* ================= MODES ================= */
+const KINDS = ['decode', 'decode', 'parts', 'build', 'decode', 'parts', 'build', 'decode', 'build', 'decode'];
+const DIG_LEN = KINDS.length;
+
+const daily = {
+  load() {
+    const date = today();
+    const rnd = mulberry(hashStr('term-worm-' + date));
+    const terms = shuffle(REAL_TERMS, rnd), parts = shuffle(REAL_PARTS, rnd);
+    let ti = 0, pi = 0;
+    this.qs = KINDS.map(k => makeQ(k, k === 'parts' ? parts[pi++] : terms[ti++], rnd, REAL_TERMS));
+    this.date = date;
+    this.prog = store.get('dig-' + date, { i: 0, results: [], done: false });
+  },
+  save() { store.set('dig-' + this.date, this.prog); },
+  render() {
+    if (this.date !== today()) this.load();
+    const p = this.prog, n = Math.min(p.i + 1, DIG_LEN), score = p.results.filter(Boolean).length;
+    let h = wotdHTML() + `<section class="card"><div class="meta"><span>Daily Dig · ${esc(new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' }))}</span><span>${p.done ? 'Finished' : `Question <b>${String(n).padStart(2, '0')}</b> / ${DIG_LEN}`} · Day streak <b>${stats.digStreak}</b></span></div>
+      <div class="progress"><i style="width:${(p.results.length / DIG_LEN) * 100}%"></i></div><div class="body">`;
+    if (p.done) {
+      const left = new Date(); left.setHours(24, 0, 0, 0);
+      const mins = Math.round((left - new Date()) / 60000);
+      h += `<p class="ask">Today's dig is done</p><p class="score-big">${score}<span> / ${DIG_LEN}</span></p>
+        <div class="dig-row">${p.results.map((r, i) => `<i class="${r ? 'ok' : 'bad'}">${i + 1}</i>`).join('')}</div>
+        <p style="margin:0">${score === DIG_LEN ? 'A perfect dig!' : score >= 7 ? 'Great digging.' : 'Good effort. The misses are below.'} A new dig opens in ${Math.floor(mins / 60)} h ${mins % 60} min. Everyone gets the same 10 questions each day.</p>`;
+      const missed = this.qs.filter((q, i) => !p.results[i]);
+      if (missed.length) h += `<ul class="missed">${missed.map(q => q.t ? `<li><span class="w">${colored(q.t)}</span><span>${esc(q.t.def)}</span></li>` : `<li><span class="w">${esc(P[q.part][0])}</span><span>${esc(P[q.part][2])}</span></li>`).join('')}</ul>`;
+      h += `<div class="actions"><a class="btn primary" href="#free" style="text-decoration:none">Keep playing in Free for All</a></div>`;
+    } else {
+      const q = this.qs[p.i];
+      h += questionHTML(q, nextBtn(p.i + 1 >= DIG_LEN ? 'See my dig' : 'Next'));
+    }
+    panel.innerHTML = h + '</div></section>';
+  },
+  q() { return this.prog.done ? null : this.qs[this.prog.i]; },
+  answered(ok) { this.prog.results[this.prog.i] = ok; this.save(); },
+  next() {
+    const p = this.prog; p.i++;
+    if (p.i >= DIG_LEN) {
+      p.done = true;
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      stats.digStreak = stats.lastDig === today(y) ? stats.digStreak + 1 : (stats.lastDig === this.date ? stats.digStreak : 1);
+      stats.lastDig = this.date; stats.digsDone++;
+      if (p.results.every(Boolean)) stats.digPerfect++;
+      saveStats();
+    }
+    this.save(); dirtSwap(() => this.render());
+  }
+};
+
+const free = {
+  kind: 'mixed', realOnly: false, cur: null, count: 0, right: 0,
+  newQ() {
+    this.fromPile = false;
+    if (this.kind === 'mistakes' || (this.kind === 'mixed' && stats.mistakes.length && Math.random() < .25)) {
+      const m = pick(stats.mistakes), it = m && fromKey(m.k);
+      if (it) { this.fromPile = true; this.cur = it.part ? makeQ('parts', it.part) : makeQ(m.kind === 'build' ? 'build' : 'decode', it.t); return; }
+      if (this.kind === 'mistakes') { this.cur = null; return; }
+    }
+    if (this.kind === 'mixed' && !this.realOnly) { const h = hardPick(); this.cur = makeQ(h.k, h.item, Math.random, h.pool); return; }
+    const pool = this.realOnly ? REAL_TERMS : TERMS;
+    const k = this.kind === 'mixed' ? pick(['decode', 'decode', 'parts', 'build']) : this.kind;
+    this.cur = makeQ(k, k === 'parts' ? pick(this.realOnly ? REAL_PARTS : PART_IDS) : pick(pool), Math.random, pool);
+  },
+  render() {
+    if (!this.cur) this.newQ();
+    const kinds = [['mixed', 'Mixed'], ['decode', 'Decode'], ['build', 'Build'], ['parts', 'Parts'], ['mistakes', `Mistakes (${stats.mistakes.length})`]];
+    let h = `<section class="card"><div class="meta"><span>Free for All · no end, no timer</span><span>Level <b>${esc(layerAt(stats.depth)[1])}</b> · Answered <b>${this.count}</b> · Right <b>${this.right}</b> · Streak <b>${streak}</b></span></div><div class="body">
+      <div class="toolbar"><div class="seg-btns">${kinds.map(([k, l]) => `<button class="btn" id="kind-${k}" data-act="kind" data-kind="${k}" aria-pressed="${this.kind === k}">${l}</button>`).join('')}</div><span class="sep"></span>
+      <button class="btn" id="realonly" data-act="real" aria-pressed="${this.realOnly}" style="padding:6px 12px;font-size:.88rem">${this.realOnly ? 'Real-world terms only' : `All ${fmt(TERMS.length)} terms`}</button></div>`;
+    if (!this.cur) h += `<p class="def-prompt">Your mistake pile is empty.</p><p style="margin:0;color:var(--muted)">Terms you get wrong land here. Get each one right twice to clear it.</p>`;
+    else {
+      if (this.fromPile) h += `<p class="ask"><span class="tag pile">From your mistake pile · get it right twice to clear it</span></p>`;
+      h += questionHTML(this.cur, nextBtn('Next question'));
+      if (!isDone(this.cur)) h += `<div class="actions"><button class="btn" id="skip" data-act="skip">Skip</button></div>`;
+    }
+    panel.innerHTML = h + '</div></section>';
+  },
+  q() { return this.cur; },
+  answered(ok) { this.count++; if (ok) this.right++; stats.freeCount++; saveStats(); },
+  next() { dirtSwap(() => { this.newQ(); this.render(); }); }
+};
+
+const RUSH_SECS = 60;
+const rush = {
+  phase: 'ready', cur: null, score: 0, wrong: 0, end: 0, timer: null,
+  start() {
+    this.phase = 'play'; this.score = 0; this.wrong = 0; this.end = Date.now() + RUSH_SECS * 1000; this.newQ();
+    clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 250); this.render();
+  },
+  newQ() {
+    const li = level(), k = Math.random() < .7 ? 'decode' : 'parts', base = li === 0 ? REAL_TERMS : TERMS;
+    const pool = li >= 3 && Math.random() < .5 ? THREE : base;
+    this.cur = makeQ(k, k === 'parts' ? pick(li === 0 ? REAL_PARTS : PART_IDS) : pick(pool), Math.random, base);
+  },
+  left() { return Math.max(0, (this.end - Date.now()) / 1000); },
+  tick() {
+    const l = this.left();
+    const el = $('#rush-left'), bar = $('#rush-bar');
+    if (el) el.textContent = Math.ceil(l); if (bar) bar.style.width = (l / RUSH_SECS * 100) + '%';
+    if (l <= 0) this.finish();
+  },
+  finish() {
+    clearInterval(this.timer); this.phase = 'over';
+    this.newBest = this.score > stats.rushBest; if (this.newBest) stats.rushBest = this.score; saveStats();
+    if (route === 'rush') this.render();
+  },
+  render() {
+    let h = `<section class="card">`;
+    if (this.phase === 'play') {
+      h += `<div class="meta"><span>Worm Rush · <b id="rush-left">${Math.ceil(this.left())}</b> s left</span><span>Score <b>${this.score}</b> · Misses <b>${this.wrong}</b> · Best <b>${stats.rushBest}</b></span></div>
+        <div class="progress timer"><i id="rush-bar" style="width:${this.left() / RUSH_SECS * 100}%"></i></div><div class="body">${questionHTML(this.cur, '', true)}</div>`;
+    } else {
+      h += `<div class="meta"><span>Worm Rush · ${RUSH_SECS} seconds</span><span>Best <b>${stats.rushBest}</b></span></div><div class="body">`;
+      if (this.phase === 'over') h += `<p class="ask">Time's up!</p><p class="score-big">${this.score}<span> right</span></p><p style="margin:0">${this.wrong} misses.${this.newBest ? ' A new best!' : ''}</p>`;
+      else h += `<p class="def-prompt">Answer as many as you can in ${RUSH_SECS} seconds.</p><p style="margin:0;color:var(--muted)">Quick-fire meanings of terms and word parts, drawn from all ${fmt(TERMS.length)} terms. Each right answer grows your worm. A miss shrinks it back to the start.</p>`;
+      h += `<div class="actions"><button class="btn primary big" id="rush-go" data-act="rush">${this.phase === 'over' ? 'Rush again' : 'Start the rush'}</button></div></div>`;
+    }
+    panel.innerHTML = h + '</section>';
+  },
+  q() { return this.phase === 'play' ? this.cur : null; },
+  answered(ok) {
+    if (ok) this.score++; else this.wrong++;
+    setTimeout(() => {
+      if (this.phase === 'play') dirtSwap(() => { if (this.phase !== 'play') return; this.newQ(); if (route === 'rush') this.render(); }, 150);
+    }, ok ? 220 : 800);
+  },
+  next() {}
+};
+
+/* ================= CHALLENGES ================= */
+const CHALLENGES = [
+  ['first-dig', 'First dig', 'Finish a Daily Dig.', () => stats.digsDone, 1],
+  ['perfect-dig', 'Perfect dig', 'Get all 10 right in a Daily Dig.', () => stats.digPerfect, 1],
+  ['dig-streak', 'Dig every day', 'Finish the Daily Dig 5 days in a row.', () => stats.digStreak, 5],
+  ['long-worm', 'Long worm', 'Get 10 right in a row.', () => stats.bestStreak, 10],
+  ['mega-worm', 'Mega worm', 'Get 25 right in a row.', () => stats.bestStreak, 25],
+  ['itis', 'Inflammation inspector', 'Get 20 terms with -itis right.', () => stats.itis, 20],
+  ['surgeon', 'Junior surgeon', 'Get 25 surgery terms right (-ectomy, -tomy, -stomy, -plasty and more).', () => stats.surgery, 25],
+  ['builder', 'Word builder', 'Build 20 terms correctly.', () => stats.built, 20],
+  ['bedrock', 'Hit bedrock', 'Dig 45 m down to the bedrock.', () => stats.depth, 45],
+  ['fossils', 'Fossil hunter', 'Dig 70 m down to the fossil beds.', () => stats.depth, 70],
+  ['crystals', 'Crystal caves', 'Dig 100 m down to the crystal caves.', () => stats.depth, 100],
+  ['core', 'Journey to the core', "Dig 250 m down to Earth's core.", () => stats.depth, 250],
+  ['rush-15', 'Rush hour', 'Score 15 or more in one Worm Rush.', () => stats.rushBest, 15],
+  ['rush-30', 'Speed worm', 'Score 30 or more in one Worm Rush.', () => stats.rushBest, 30],
+  ['explorer', 'Body explorer', 'Answer terms from 50 different body-part roots.', () => stats.roots.length, 50],
+  ['hundred', 'Hundred club', 'Get 100 answers right in total.', () => stats.correct, 100],
+  ['thousand', 'Term worm master', 'Get 1,000 answers right in total.', () => stats.correct, 1000],
+  ['free-50', 'Free digger', 'Answer 50 questions in Free for All.', () => stats.freeCount, 50],
+  ['pile', 'Pile cleaner', 'Clear 10 terms from your mistake pile.', () => stats.cleared, 10],
+  ['whole-body', 'Whole body', 'Light up every area of the Body Map.', () => litAreas(), 18],
+  ['storyteller', 'Storyteller', 'Finish 5 patient stories.', () => stats.stories, 5],
+  ['speller', 'Spelling bee', 'Spell 20 terms correctly.', () => stats.spelled, 20],
+  ['chain-10', 'Chain gang', 'Make a word chain with 10 links.', () => stats.bestChain, 10]
+];
+function checkChallenges() {
+  for (const [id, name, , get, goal] of CHALLENGES) {
+    if (!stats.done.includes(id) && get() >= goal) { stats.done.push(id); store.set('stats', stats); toast(`Challenge complete: ${name}`); }
+  }
+}
+const challengesView = {
+  render() {
+    const n = CHALLENGES.filter(c => stats.done.includes(c[0])).length;
+    panel.innerHTML = `<section class="card"><div class="meta"><span>Challenges</span><span><b>${n}</b> / ${CHALLENGES.length} complete</span></div><div class="body">
+      <div class="ch-grid">${CHALLENGES.map(([id, name, desc, get, goal]) => {
+        const v = Math.min(get(), goal), done = stats.done.includes(id);
+        return `<div class="ch ${done ? 'done' : ''}"><h3>${esc(name)}<small>${done ? 'Done' : `${fmt(v)} / ${fmt(goal)}`}</small></h3><p>${esc(desc)}</p><div class="bar"><i style="width:${(done ? 1 : v / goal) * 100}%"></i></div></div>`;
+      }).join('')}</div>
+      <p class="keyhint" style="margin:0">Progress is saved in this browser only.</p></div></section>`;
+  }, q() { return null; }
+};
+
+/* ================= WORD PARTS ================= */
+const partsView = {
+  query: '',
+  render() {
+    panel.innerHTML = `<section class="card gloss"><div class="meta"><span>Word parts</span><span><b>${fmt(PART_IDS.length)}</b> parts · <b>${fmt(TERMS.length)}</b> terms</span></div><div class="body">
+      <h2 class="sec">Look up a part or a term</h2>
+      <p style="margin:0;color:var(--muted)">Most terms read back to front. Gastritis is gastr/o (stomach) + -itis (inflammation): inflammation of the stomach.</p>
+      <input id="gloss-q" type="search" placeholder="Search, e.g. kidney, -ectomy or cardio" aria-label="Search word parts and terms" value="${esc(this.query)}">
+      <div id="gloss-out"></div></div></section>`;
+    $('#gloss-q').addEventListener('input', e => { this.query = e.target.value; this.fill(); });
+    this.fill();
+  },
+  fill() {
+    const f = this.query.trim().toLowerCase().replace(/^-/, '');
+    const groups = { p: [], r: [], s: [] };
+    for (const id of PART_IDS) { const [d, t, m] = P[id]; if (!f || d.toLowerCase().includes(f) || m.toLowerCase().includes(f)) groups[t].push([d, m]); }
+    const names = { p: 'Prefixes', r: 'Roots', s: 'Suffixes' };
+    let h = `<div class="cols">${Object.keys(groups).map(t => `<div class="col-${t}"><h3>${names[t]} (${groups[t].length})</h3>${groups[t].length
+      ? `<ul>${groups[t].sort((a, b) => a[0].localeCompare(b[0])).map(([d, m]) => `<li><b>${esc(d)}</b><span>${esc(m)}</span></li>`).join('')}</ul>` : '<p class="none">No match.</p>'}</div>`).join('')}</div>`;
+    if (f.length >= 3) {
+      const hits = TERMS.filter(t => t.word.includes(f) || t.def.toLowerCase().includes(f)).sort((a, b) => b.real - a.real);
+      h = `<h3 class="label" style="margin:0 0 4px">Terms (${fmt(hits.length)})</h3>${hits.length ? `<ul class="found">${hits.slice(0, 40).map(t => `<li><span class="w">${colored(t)}</span><span>${esc(cap(t.def))} ${t.real ? '' : '<span class="tag">Built</span>'}</span></li>`).join('')}</ul>${hits.length > 40 ? `<p class="none">Showing the first 40.</p>` : ''}` : '<p class="none">No terms match.</p>'}<br>` + h;
+    }
+    $('#gloss-out').innerHTML = h;
+  },
+  q() { return null; }
+};
+
+/* ================= WORM ================= */
+let hurtTimer;
+const LAYERS = [
+  [0, 'Topsoil', '#6B4429', '#45291A', '#A0714D'],
+  [10, 'Clay', '#9A5234', '#6E3520', '#C98260'],
+  [25, 'Gravel', '#6F675C', '#4A443D', '#A39A8C'],
+  [45, 'Bedrock', '#474A52', '#2E3036', '#7A7E88'],
+  [70, 'Fossil beds', '#7E6E50', '#54482F', '#EDE2C6'],
+  [100, 'Crystal caves', '#352F5C', '#221E42', '#8FE3F0'],
+  [150, 'Magma', '#531710', '#360C07', '#FF8A3D'],
+  [250, "Earth's core", '#6E2A00', '#431800', '#FFD24A']
+];
+const layerAt = m => LAYERS.reduce((cur, L) => m >= L[0] ? L : cur, LAYERS[0]);
+function setLayer() {
+  const L = layerAt(stats.depth), st = document.documentElement.style;
+  st.setProperty('--dirt', L[2]); st.setProperty('--dirt-dark', L[3]); st.setProperty('--dirt-light', L[4]);
+  const nxt = LAYERS.find(x => x[0] > stats.depth);
+  $('#depth').innerHTML = `Depth<b>${fmt(stats.depth)} m</b>${esc(L[1])}`;
+  $('#depth').title = nxt ? `${nxt[0] - stats.depth} m to ${nxt[1]}` : 'The deepest layer';
+}
+function dig() {
+  const before = layerAt(stats.depth); stats.depth++;
+  const after = layerAt(stats.depth);
+  setLayer();
+  const box = $('#wormbox'); box.classList.remove('digging'); void box.offsetWidth; box.classList.add('digging');
+  sound('dig');
+  if (after !== before) { toast(`You dug into ${after[1]}! You are now ${aOrAn(rankOf(stats.depth))} and your worm grew longer.`); sound('layer'); }
+}
+function drawWorm(hurt = false) {
+  const segs = Math.min(9, 3 + rankIndex() + streak), gap = 13, cx = 200, headY = 16 + segs * gap;
+  let s = `<rect x="${cx - 17}" y="-20" width="34" height="${headY + 36}" rx="17" fill="rgb(0 0 0 / .35)"/>`;
+  for (let i = 0; i < segs; i++) s += `<circle class="worm-seg" cx="${cx}" cy="${10 + i * gap}" r="10" style="animation-delay:${(i * 0.08).toFixed(2)}s"/>`;
+  s += `<g class="worm-seg" style="animation-delay:${(segs * 0.08).toFixed(2)}s"><circle cx="${cx}" cy="${headY}" r="15" style="fill:var(--worm);stroke:var(--worm-dark);stroke-width:1.5"/>
+    <circle class="worm-face" cx="${cx - 6}" cy="${headY + 2}" r="2.6"/><circle class="worm-face" cx="${cx + 6}" cy="${headY + 2}" r="2.6"/>
+    <path d="${hurt ? `M${cx - 6} ${headY + 11} q6 -5 12 0` : `M${cx - 6} ${headY + 7} q6 5 12 0`}" fill="none" stroke="#1B2A22" stroke-width="2" stroke-linecap="round"/></g>`;
+  $('#worm').innerHTML = s;
+  // The iconic worm on the ground line: one segment longer for every right answer in a row.
+  const hs = 3 + rankIndex() * 2 + Math.min(streak, 22), y = 62;
+  let h = '';
+  for (let i = 0; i < hs; i++) h += `<circle class="hworm-seg" cx="${18 + i * 15}" cy="${y}" r="11" style="animation-delay:${(i * 0.08).toFixed(2)}s"/>`;
+  const hx = 18 + hs * 15 + 4;
+  h += `<g class="hworm-seg" style="animation-delay:${(hs * 0.08).toFixed(2)}s"><circle cx="${hx}" cy="${y - 4}" r="16" style="fill:var(--worm);stroke:var(--worm-dark);stroke-width:1.5"/>
+    <circle class="hworm-face" cx="${hx + 3}" cy="${y - 10}" r="2.6"/><circle class="hworm-face" cx="${hx + 10}" cy="${y - 9}" r="2.6"/>
+    <path d="${hurt ? `M${hx + 1} ${y + 3} q6 -5 12 0` : `M${hx + 1} ${y} q6 6 12 0`}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/></g>`;
+  const hsvg = $('#hworm'); hsvg.setAttribute('viewBox', `0 0 ${Math.max(400, hx + 30)} 84`); hsvg.innerHTML = h;
+  $('#hwormlen').textContent = `${streak ? `Streak ${streak} · ` : ''}Lives ${'♥'.repeat(LIVES - wrongRow)}${'♡'.repeat(wrongRow)}`;
+  $('#wormlen').innerHTML = `Streak<b>${streak}</b><span class="lives" aria-label="${LIVES - wrongRow} lives left">${'♥'.repeat(LIVES - wrongRow)}${'♡'.repeat(wrongRow)}</span>`;
+  const boxes = [$('#wormbox'), $('#wormstrip')];
+  if (hurt) {
+    boxes.forEach(b => { b.classList.remove('hurt'); void b.offsetWidth; b.classList.add('hurt'); });
+    clearTimeout(hurtTimer); hurtTimer = setTimeout(() => { boxes.forEach(b => b.classList.remove('hurt')); drawWorm(false); }, 900);
+  }
+}
+function renderTagline() {
+  $('#tagline').innerHTML = `<b>${fmt(TERMS.length)}</b> medical terms · <b>${fmt(stats.correct)}</b> answered right · dug <b>${fmt(stats.depth)} m</b> down · <b>${rankOf(stats.depth)}</b>`;
+}
+let toastTimer;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 3200); }
+
+/* ================= HARDER THE DEEPER ================= */
+const THREE = TERMS.filter(t => t.ids.length >= 3);
+function level() { return LAYERS.indexOf(layerAt(stats.depth)); }
+// Topsoil: real-world terms, mostly meanings. Each layer down adds built terms, more Build questions and more three-part words.
+function hardPick() {
+  const li = level();
+  const kinds = li === 0 ? ['decode', 'decode', 'decode', 'parts'] : li === 1 ? ['decode', 'decode', 'decode', 'parts', 'build']
+    : li === 2 ? ['decode', 'decode', 'parts', 'build'] : li <= 4 ? ['decode', 'decode', 'build', 'build', 'parts'] : ['decode', 'build', 'build', 'parts'];
+  const k = pick(kinds), base = li === 0 ? REAL_TERMS : TERMS;
+  if (k === 'parts') return { k, item: pick(li === 0 ? REAL_PARTS : PART_IDS), pool: base };
+  const pool = li >= 3 && Math.random() < (li >= 5 ? .7 : .5) ? THREE : base;
+  return { k, item: pick(pool), pool: base };
+}
+function fromKey(k) {
+  if (k.startsWith('t:')) { const t = BYWORD.get(k.slice(2)); return t ? { t } : null; }
+  return P[k.slice(2)] ? { part: k.slice(2) } : null;
+}
+
+/* ================= WORD OF THE DAY ================= */
+const FACTS = `gastritis#Some gastritis is caused by a germ called Helicobacter pylori. Two Australian doctors won the 2005 Nobel Prize for finding this.
+hepatitis#The liver can regrow. After part of it is removed, it can grow back to nearly its full size.
+appendicitis#Appendicitis is one of the most common reasons for emergency belly surgery.
+tonsillitis#Your tonsils are part of the immune system. They help trap germs that come in through your mouth and nose.
+electrocardiogram#Willem Einthoven built the first practical ECG machine and won the 1924 Nobel Prize for it.
+tachycardia#A resting adult heart usually beats 60 to 100 times a minute. Faster than 100 is called tachycardia.
+bradycardia#Many trained athletes have resting heart rates below 60 beats a minute, and it is often perfectly healthy.
+apnea#In sleep apnea, breathing stops and starts many times in the night, often with loud snoring.
+leukocyte#White blood cells are less than 1% of your blood, but they are your body's germ fighters.
+erythrocyte#A red blood cell lives about 120 days and has no nucleus, which leaves more room to carry oxygen.
+osteoporosis#Your skeleton is always being rebuilt. About 10% of an adult's bone is replaced each year.
+rhinoplasty#Nose surgery is very old. An ancient Indian surgeon named Sushruta described rebuilding noses over 2,000 years ago.
+craniotomy#Skulls with surgical holes have been found from thousands of years ago, and some show the bone healed afterwards.
+myalgia#Your body has more than 600 muscles.
+dermatology#Skin is the largest organ of the body.
+nephrology#Your kidneys filter about 180 litres of fluid from your blood every day, and put almost all of it back.
+cardiology#Your heart beats about 100,000 times a day.
+neurology#Some nerve signals travel at more than 100 metres per second.
+ophthalmology#You blink roughly 15 to 20 times a minute.
+otitis#Young children get more ear infections because the tubes from their ears to their throat are shorter and flatter.
+hypoglycemia#The brain runs mostly on sugar (glucose), so low blood sugar can make a person shaky and confused.
+hyperglycemia#Insulin was first used to treat a person with diabetes in 1922.
+anemia#Your body needs iron to make hemoglobin, the protein in red blood cells that carries oxygen.
+thrombocytopenia#Platelets are tiny cell pieces that plug cuts. Each one lasts only about 7 to 10 days.
+hemiplegia#The left side of the brain controls the right side of the body, and the right side controls the left.
+dysphagia#Swallowing uses about 50 pairs of muscles.
+aphasia#Paul Broca described a speech area in the left side of the brain in 1861. It is still called Broca's area.
+polydipsia#Extreme thirst can be an early sign of diabetes.
+laryngitis#Your voice comes from vocal folds in the larynx that vibrate as air passes through them.
+conjunctivitis#Pink eye caused by germs spreads easily, so washing your hands really helps.
+gastroenteritis#Norovirus is one of the most common causes of stomach bugs.
+hypertension#Blood pressure is written as two numbers, like 120/80. The top number is the pressure while the heart beats.
+cholelithiasis#Gallstones can be as small as a grain of sand or as big as a golf ball.
+nephrolithiasis#Drinking plenty of water is one of the best ways to help prevent kidney stones.
+gingivitis#Brushing and flossing can usually reverse gingivitis.
+arthroscopy#In arthroscopy, surgeons work inside a joint through cuts about the size of a buttonhole.
+laparoscopy#Laparoscopy is often called keyhole surgery because it uses only a few small cuts.
+melanoma#Sunscreen and avoiding sunburn lower the risk of skin cancer.
+hematology#An adult body holds about 5 litres of blood.
+cyanosis#Cyanosis is often easiest to see in the lips and fingertips.`.split('\n').map(l => l.split('#'));
+function wotdHTML() {
+  const [word, fact] = pick(FACTS, mulberry(hashStr('wotd-' + today())));
+  const t = BYWORD.get(word);
+  return `<section class="card wotd"><div class="meta"><span>Word of the day</span><span>${esc(new Date().toLocaleDateString('en-US', { weekday: 'long' }))}</span></div><div class="body">
+    <h2 class="term">${colored(t)}</h2><p class="def-prompt" style="font-size:1.15rem">${esc(cap(t.def))}</p>${equation(t)}
+    <p class="fact"><b>Fun fact:</b> ${esc(fact)}</p></div></section>`;
+}
+
+/* ================= SOUND ================= */
+let actx, soundOn = store.get('sound', true);
+function sound(kind) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime;
+    const tone = (f1, f2, dur, type = 'sine', vol = .15, at = 0) => {
+      const o = actx.createOscillator(), g = actx.createGain(); o.type = type;
+      o.frequency.setValueAtTime(f1, t + at); o.frequency.exponentialRampToValueAtTime(f2, t + at + dur);
+      g.gain.setValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(.001, t + at + dur);
+      o.connect(g).connect(actx.destination); o.start(t + at); o.stop(t + at + dur + .02);
+    };
+    if (kind === 'right') { tone(880, 880, .12); tone(1320, 1320, .25, 'sine', .15, .08); }
+    else if (kind === 'wrong') tone(220, 100, .32, 'triangle', .28);
+    else if (kind === 'layer') [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .18, 'square', .05, .25 + i * .09));
+    else if (kind === 'die') [392, 330, 262, 196].forEach((f, i) => tone(f, f * .96, .3, 'triangle', .22, i * .22));
+    else if (kind === 'dig') {
+      const len = .2 * actx.sampleRate | 0, buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2) * (Math.random() < .3 ? 1 : .35);
+      const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+      src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = .6;
+      src.connect(f).connect(g).connect(actx.destination); src.start(t + .05);
+    }
+  } catch {}
+}
+function renderMute() { const b = $('#mute'); b.textContent = soundOn ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(soundOn)); }
+$('#mute').addEventListener('click', () => { soundOn = !soundOn; store.set('sound', soundOn); renderMute(); if (soundOn) sound('right'); });
+
+/* ================= BODY MAP ================= */
+const SYSTEMS = [
+  ['brain', 'Brain & nerves', 'encephal cerebr cerebell mening hippocamp thalam hypothalam hypophys pineal dur neur gangli myel radicul'],
+  ['eye', 'Eyes', 'ophthalm ocul blephar irid retin corne kerat scler conjunctiv core pupill phak uve vitre choroid cycl episcler lacrim dacryocyst dacryoaden orbit'],
+  ['ear', 'Ears', 'ot myring tympan cochle labyrinth auricul mastoid ossicul staped vestibul'],
+  ['nose', 'Nose & sinuses', 'rhin nas sinus turbin nasopharyng'],
+  ['mouth', 'Mouth & teeth', 'stomat gloss lingu cheil labi odont dent gingiv palat uvul bucc sialaden parotid gnath mandibul maxill tonsill adenoid frenul'],
+  ['throat', 'Throat & neck', 'pharyng laryng trache epiglott glott esophag thyroid parathyroid cervic'],
+  ['lungs', 'Lungs & chest', 'pneumon pulmon bronch bronchiol alveol pleur pneum thorac mediastin phren thym'],
+  ['heart', 'Heart', 'cardi atri ventricul valvul myocardi pericardi coronar'],
+  ['vessels', 'Blood & vessels', 'angi arteri arteriol aort phleb ven varic saphen carotid lymphaden lymphangi hem thromb vascul'],
+  ['liver', 'Liver & gallbladder', 'hepat cholecyst cholangi choledoch chole'],
+  ['stomach', 'Stomach, pancreas & spleen', 'gastr pylor pancreat splen'],
+  ['gut', 'Intestines', 'enter duoden jejun ile cec appendic col sigmoid diverticul mesenter oment periton lapar rect proct anus'],
+  ['kidney', 'Kidneys & bladder', 'nephr ren pyel glomerul adren ureter cyst vesic urethr trigon ur'],
+  ['repro', 'Reproductive organs & breasts', 'hyster metr uter endometri myometri trachel oophor ovari salping colp vagin vulv episi hymen clitor perine placent amni orch test epididym vas prostat vesicul balan phall prepuc gonad mamm mast papill'],
+  ['bones', 'Bones & joints', 'oste arthr crani spondyl vertebr spin rachi lamin disk sacr coccyg pelv ili ischi pub acetabul femor patell tibi fibul tars metatars calcane humer radi uln carp metacarp phalang clavicul scapul acromi olecran condyl epicondyl sphenoid zygomat xiph cost stern chondr burs synovi menisc symphys ligament capsul periost'],
+  ['muscle', 'Muscles & tendons', 'my muscul tendin fasci aponeur sphincter'],
+  ['skin', 'Skin & nails', 'derm cutane epiderm onych ungu hidraden melan'],
+  ['regions', 'Body regions', 'cephal faci occipit brachi chir pod dactyl digit lumb dors inguin umbilic omphal axill']
+].map(([key, name, ids]) => [key, name, ids.split(' ').filter(i => R[i])]);
+const BODY_SHAPES = [
+  ['skin', 'sil', '<circle cx="150" cy="60" r="42"/>'], ['skin', 'sil', '<rect x="136" y="98" width="28" height="26" rx="6"/>'],
+  ['skin', 'sil', '<rect x="95" y="118" width="110" height="192" rx="34"/>'],
+  ['skin', 'sil', '<rect x="60" y="126" width="30" height="176" rx="15"/>'], ['skin', 'sil', '<rect x="210" y="126" width="30" height="176" rx="15"/>'],
+  ['skin', 'sil', '<rect x="104" y="290" width="40" height="206" rx="20"/>'], ['skin', 'sil', '<rect x="156" y="290" width="40" height="206" rx="20"/>'],
+  ['regions', 'organ', '<circle cx="75" cy="316" r="15"/>'], ['regions', 'organ', '<circle cx="225" cy="316" r="15"/>'],
+  ['regions', 'organ', '<ellipse cx="124" cy="503" rx="22" ry="9"/>'], ['regions', 'organ', '<ellipse cx="176" cy="503" rx="22" ry="9"/>'],
+  ['brain', 'line', '<path d="M150 104 V290"/>'],
+  ['vessels', 'line', '<path d="M84 140 V292"/>'], ['vessels', 'line', '<path d="M186 300 V482"/>'],
+  ['bones', 'bone', '<rect x="72" y="140" width="6" height="80" rx="3"/>'], ['bones', 'bone', '<rect x="147" y="132" width="6" height="42" rx="3"/>'],
+  ['bones', 'bone', '<rect x="121" y="318" width="7" height="80" rx="3"/>'], ['bones', 'bone', '<rect x="172" y="318" width="7" height="80" rx="3"/>'],
+  ['bones', 'bone', '<rect x="121" y="406" width="7" height="78" rx="3"/>'], ['bones', 'bone', '<rect x="172" y="406" width="7" height="78" rx="3"/>'],
+  ['brain', 'organ', '<ellipse cx="150" cy="44" rx="30" ry="20"/>'],
+  ['eye', 'organ', '<ellipse cx="137" cy="64" rx="6" ry="4"/>'], ['eye', 'organ', '<ellipse cx="163" cy="64" rx="6" ry="4"/>'],
+  ['ear', 'organ', '<ellipse cx="106" cy="64" rx="6" ry="11"/>'], ['ear', 'organ', '<ellipse cx="194" cy="64" rx="6" ry="11"/>'],
+  ['nose', 'organ', '<path d="M150 68 L144 82 L156 82 Z"/>'], ['mouth', 'organ', '<ellipse cx="150" cy="90" rx="10" ry="4"/>'],
+  ['throat', 'organ', '<rect x="143" y="100" width="14" height="26" rx="6"/>'],
+  ['lungs', 'organ', '<ellipse cx="126" cy="170" rx="18" ry="32"/>'], ['lungs', 'organ', '<ellipse cx="174" cy="170" rx="18" ry="32"/>'],
+  ['heart', 'organ', '<path d="M156 196 C140 184 140 170 150 168 C154 167 156 170 156 172 C156 170 158 167 162 168 C172 170 172 184 156 196 Z"/>'],
+  ['liver', 'organ', '<ellipse cx="128" cy="216" rx="26" ry="13"/>'],
+  ['stomach', 'organ', '<ellipse cx="172" cy="220" rx="15" ry="12"/>'], ['stomach', 'organ', '<ellipse cx="193" cy="212" rx="5" ry="10"/>'],
+  ['stomach', 'organ', '<ellipse cx="158" cy="236" rx="18" ry="4"/>'],
+  ['kidney', 'organ', '<ellipse cx="122" cy="246" rx="6" ry="11"/>'], ['kidney', 'organ', '<ellipse cx="178" cy="246" rx="6" ry="11"/>'],
+  ['gut', 'organ', '<rect x="132" y="250" width="36" height="38" rx="14"/>'], ['kidney', 'organ', '<ellipse cx="150" cy="298" rx="11" ry="7"/>'],
+  ['repro', 'organ', '<ellipse cx="150" cy="314" rx="9" ry="6"/>'], ['muscle', 'organ', '<ellipse cx="225" cy="180" rx="9" ry="26"/>']
+];
+function areaFractions() {
+  const learned = new Set(stats.roots), frac = {};
+  for (const [key, , ids] of SYSTEMS) frac[key] = ids.length ? ids.filter(i => learned.has(i)).length / ids.length : 0;
+  return frac;
+}
+const litAreas = () => Object.values(areaFractions()).filter(f => f > 0).length;
+function bodySVG(frac) {
+  return `<svg viewBox="0 0 300 520" class="bodysvg" role="img" aria-label="Body map of learned word roots">` + BODY_SHAPES.map(([sys, cls, el]) => {
+    const f = frac[sys] || 0, op = (.45 + .55 * f).toFixed(2);
+    const style = !f ? '' : cls === 'line' ? `stroke:var(--root);opacity:${op}` : cls === 'sil' ? 'fill:var(--root-bg)' : `fill:var(--root);opacity:${op}`;
+    return el.replace(/^<(\w+)/, `<$1 class="${cls}" style="${style}"`);
+  }).join('') + '</svg>';
+}
+const bodyView = {
+  render() {
+    const learned = new Set(stats.roots), frac = areaFractions();
+    const rows = SYSTEMS.map(([key, name, ids]) => ({ name, total: ids.length, got: ids.filter(i => learned.has(i)) }));
+    panel.innerHTML = `<section class="card"><div class="meta"><span>Body Map</span><span><b>${learned.size}</b> roots learned · <b>${litAreas()}</b> / ${SYSTEMS.length} areas lit</span></div><div class="body">
+      <p style="margin:0;color:var(--muted)">Each root you answer right lights up its part of the body. The more roots you learn for an area, the brighter it glows.</p>
+      <div class="body-grid"><div>${bodySVG(frac)}</div><ul class="sys-list">${rows.map(r => `<li><div class="sys-top"><b>${esc(r.name)}</b><small>${r.got.length} / ${r.total}</small></div>
+        <div class="bar"><i style="width:${r.got.length / r.total * 100}%"></i></div>${r.got.length ? `<span class="sys-got">${esc(r.got.map(i => R[i].d).join(', '))}</span>` : ''}</li>`).join('')}</ul></div></div></section>`;
+  },
+  q() { return null; }
+};
+
+/* ================= RANKS ================= */
+// Real hospital ranks, from first-year student to the top doctor of a health system. Each rank adds 2 segments to the worm.
+const RANKS = [
+  [0, 'Medical Student', 'Learning in the classroom first, then on supervised hospital rotations.'],
+  [10, 'Intern', 'A brand-new doctor in the first year of training after medical school, always supervised.'],
+  [25, 'Resident', 'Training in one specialty for about 3 to 7 years, taking on more responsibility each year.'],
+  [45, 'Fellow', 'Finished residency and now training in a narrower subspecialty, such as cardiology or oncology.'],
+  [70, 'Attending Physician', 'A fully trained, licensed doctor in charge of patient care who also teaches trainees.'],
+  [100, 'Department Chair', 'A senior doctor who leads a whole hospital department or division.'],
+  [150, 'Chief of Staff', 'A senior medical leader who looks after the standards and doctors of a hospital.'],
+  [250, 'Chief Medical Officer', 'The top doctor of a health system, leading its medical plans and quality.']
+];
+function rankIndex(m = stats.depth) { let i = 0; RANKS.forEach((r, k) => { if (m >= r[0]) i = k; }); return i; }
+function rankOf(m) { return RANKS[rankIndex(m)][1]; }
+const aOrAn = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+
+/* ================= WORD GAMES ================= */
+// Patient stories. Each {word} is a blank the player fills with a real-world term.
+const STORIES = `Sam ran up three flights of stairs and his heart raced at 130 beats a minute, which is called {tachycardia}. He was panting and found it hard to catch his breath, known as {dyspnea}.
+After eating chicken that was not cooked properly, Priya caught a stomach bug, or {gastroenteritis}. She had loose, watery stools, called {diarrhea}, so the nurse told her to drink plenty of fluids.
+Grandpa's knees ache because the joints are wearing out, a disease called {osteoarthritis}. The surgeon looked inside his knee with a tiny camera during an {arthroscopy}.
+Mia's throat was sore and red, so the doctor said she had {pharyngitis}. Her tonsils were swollen as well, which is {tonsillitis}.
+Leo has diabetes. When he skips a snack after football, his blood sugar can drop too low, called {hypoglycemia}. After a big sugary meal it can climb too high, called {hyperglycemia}.
+Aunt Rosa had a sharp pain low on the right side of her belly. It was {appendicitis}, so surgeons did an {appendectomy} to take out her appendix.
+Jo had a runny nose, or {rhinorrhea}, and an aching face around the cheeks and forehead from {sinusitis}.
+Coach Dan's resting heart rate is only 50, which is {bradycardia}. The doctor recorded his heart's electrical activity with an {electrocardiogram} and said it was normal for a fit athlete.
+Ben's eyes were pink, itchy and sticky, so he had {conjunctivitis}. His little sister had an ear infection, called {otitis}, the same week.
+Nana's bones have become thin and fragile, a condition called {osteoporosis}. When she broke her hip, surgeons gave her a new hip joint in an {arthroplasty}.
+Kai had a chesty cough full of mucus from {bronchitis}. His voice went croaky too, because of {laryngitis}.
+Dr. Lee checked Ella's ears with an {otoscope}. Then she shone a light into the back of Ella's eyes with an {ophthalmoscope}.
+Uncle Max had terrible side pain from {nephrolithiasis}, which means kidney stones. He also noticed blood in his urine, called {hematuria}.
+A blood test showed Amir had too few red blood cells, so he had {anemia}. He also had too few platelets, called {thrombocytopenia}, which is why he bruised so easily.
+Mom's gums bled when she brushed her teeth, a sign of {gingivitis}. The dentist said better flossing would fix it.
+Mr. Patel's blood pressure is always too high, so he has {hypertension}. A scan showed his heart had grown larger than normal, called {cardiomegaly}.
+Zara had a fever, a stiff neck and a terrible headache. The doctors worried about {meningitis}, an inflammation of the coverings of the brain and spinal cord. Her headache on its own is called {cephalalgia}.
+After a stroke, Mr. Ito could not move the right side of his body, called {hemiplegia}. He also had trouble finding his words, called {aphasia}.
+Chloe kept waking up at night to use the bathroom, called {nocturia}. She was also very thirsty all the time, known as {polydipsia}, so her doctor tested her for diabetes.
+Grandma's gallbladder was full of stones, called {cholelithiasis}. Surgeons removed it in a {cholecystectomy}.`.split('\n').map(l => { const parts = l.split(/\{(\w+)\}/); return { parts, words: parts.filter((_, i) => i % 2) }; });
+
+const gamesView = {
+  mode: 'story', story: null, spell: null, chain: null, order: null, si: -1,
+  q() { return this.mode === 'story' ? this.story && !this.story.done ? this.story.q : null : this.mode === 'spell' ? this.spell : this.chain && this.chain.q; },
+
+  /* --- story --- */
+  newStory() {
+    if (!this.order) this.order = shuffle(STORIES.map((_, i) => i));
+    this.si = (this.si + 1) % STORIES.length;
+    this.story = { st: STORIES[this.order[this.si]], i: 0, results: [], done: false, q: null };
+    this.storyQ();
+  },
+  storyQ() {
+    const s = this.story, t = BYWORD.get(s.st.words[s.i]);
+    const near = shuffle(t.ids.flatMap(id => BYPART.get(id) || []).filter(o => o.real && o !== t));
+    const words = [];
+    for (const o of [...near.slice(0, 2), ...shuffle(REAL_TERMS)]) { if (words.length >= 3) break; if (o !== t && !words.includes(o.word)) words.push(o.word); }
+    const options = shuffle([t.word, ...words]);
+    s.q = { kind: 'story', t, options, correct: options.indexOf(t.word), chosen: null };
+  },
+  storyHTML() {
+    const s = this.story, q = s.q;
+    const text = s.st.parts.map((seg, j) => {
+      if (j % 2 === 0) return esc(seg);
+      const b = j >> 1, w = BYWORD.get(s.st.words[b]);
+      if (b < s.i || s.done || (b === s.i && q.chosen !== null)) return `<span class="filled">${colored(w)}</span>`;
+      return `<span class="blank${b === s.i ? ' now' : ''}" aria-label="blank">______</span>`;
+    }).join('');
+    let h = `<p class="ask">${s.done ? 'Story complete' : `Fill blank ${s.i + 1} of ${s.st.words.length}`}</p><p class="story-text">${text}</p>`;
+    if (s.done) {
+      const n = s.results.filter(Boolean).length;
+      h += `<p class="score-big">${n}<span> / ${s.results.length}</span></p>${nextBtn('Next story')}`;
+    } else {
+      h += opts(q);
+      if (q.chosen !== null) {
+        const ok = q.chosen === q.correct;
+        h += `<div class="feedback"><p class="verdict ${ok ? 'ok' : 'bad'}">${ok ? 'Correct!' : `Not quite. The word is ${esc(q.t.word)}.`} It means ${esc(q.t.def)}.</p>${equation(q.t)}</div>`
+          + nextBtn(s.i + 1 >= s.st.words.length ? 'Finish the story' : 'Next blank');
+      } else h += `<span class="keyhint">Press 1 to 4 to answer.</span>`;
+    }
+    return h;
+  },
+
+  /* --- spell it --- */
+  newSpell() { this.spell = { kind: 'spell', t: pick(REAL_TERMS), typed: '', result: null, shown: 0 }; },
+  spellHTML() {
+    const q = this.spell, t = q.t;
+    let h = `<p class="ask">Spell the term for: <span class="tag real">Real-world term</span></p><p class="def-prompt">${esc(cap(t.def))}</p>
+      <p class="keyhint" style="margin:0">Hint: ${t.ids.length} parts · starts with “${esc(t.word[0])}” · ${t.word.length} letters</p>`;
+    if (q.result === null) {
+      if (q.shown) h += `<div class="chips">${t.ids.slice(0, q.shown).map(id => chip(id)).join('')}</div>`;
+      h += `<form class="spell" id="spell-form"><input id="spell-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the term" placeholder="Type the word">
+        <button class="btn primary" id="spell-check" type="submit">Check</button></form>
+        <div class="actions"><button class="btn" id="spell-hint" data-act="spell-hint" ${q.shown >= t.ids.length ? 'disabled' : ''}>Show a part</button><button class="btn" id="skip" data-act="skip">Skip</button></div>`;
+    } else {
+      h += `<div class="feedback"><p class="verdict ${q.result ? 'ok' : 'bad'}">${q.result ? 'Correct spelling!' : `Not quite. You wrote “${esc(q.typed.trim())}”.`} The term is</p><h2 class="term">${colored(t)}</h2>${equation(t)}</div>${nextBtn('Next word')}`;
+    }
+    return h;
+  },
+  checkSpell() {
+    const q = this.spell; if (!q || q.result !== null) return;
+    const typed = q.typed.toLowerCase().replace(/[\s-]/g, ''); if (!typed) return;
+    const other = BYWORD.get(typed);
+    q.result = typed === q.t.word || !!(other && other.def === q.t.def);
+    afterAnswer(this, q, q.result);
+  },
+
+  /* --- word chain --- */
+  newChain() {
+    const pool = level() === 0 ? REAL_TERMS : TERMS;
+    this.chain = { words: [pick(pool)], over: false, q: null };
+    this.chainQ();
+  },
+  chainQ() {
+    const c = this.chain, cur = c.words[c.words.length - 1];
+    let cands = [...new Set(cur.ids.flatMap(id => BYPART.get(id) || []))].filter(o => !c.words.includes(o));
+    if (level() === 0 && cands.some(o => o.real)) cands = cands.filter(o => o.real);
+    if (!cands.length) { c.words = [pick(REAL_TERMS)]; return this.chainQ(); }
+    const t = pick(cands), pool = level() === 0 ? REAL_TERMS : TERMS, words = [];
+    while (words.length < 3) { const o = pick(pool); if (!o.ids.some(id => cur.ids.includes(id)) && !words.includes(o.word)) words.push(o.word); }
+    const options = shuffle([t.word, ...words]);
+    c.q = { kind: 'chain', t, cur, options, correct: options.indexOf(t.word), chosen: null };
+  },
+  chainHTML() {
+    const c = this.chain, q = c.q, links = c.words.length - 1;
+    let h = `<p class="ask">Which word shares a word part with:</p><h2 class="term">${colored(q.cur)}</h2>
+      <div class="chain-row">Chain: ${c.words.map(w => `<b>${esc(w.word)}</b>`).join(' → ')} <span>(${links} link${links === 1 ? '' : 's'})</span></div>${opts(q)}`;
+    if (q.chosen !== null) {
+      const ok = q.chosen === q.correct, link = q.t.ids.find(id => q.cur.ids.includes(id));
+      h += `<div class="feedback"><p class="verdict ${ok ? 'ok' : 'bad'}">${ok ? 'Linked!' : 'Chain broken.'} ${esc(P[link][0])} links ${esc(q.cur.word)} and ${esc(q.t.word)}.</p>${chip(link)}
+        ${ok ? '' : `<p>Your chain reached <b>${links}</b> link${links === 1 ? '' : 's'}. Best: <b>${stats.bestChain}</b>.</p>`}</div>${nextBtn(ok ? 'Keep the chain going' : 'Start a new chain')}`;
+    } else h += `<span class="keyhint">Press 1 to 4 to answer.</span>`;
+    return h;
+  },
+
+  /* --- shared --- */
+  render() {
+    if (this.mode === 'story' && !this.story) this.newStory();
+    if (this.mode === 'spell' && !this.spell) this.newSpell();
+    if (this.mode === 'chain' && !this.chain) this.newChain();
+    const tabs = [['story', 'Story'], ['spell', 'Spell It'], ['chain', 'Word Chain']];
+    const side = this.mode === 'story' ? `Stories finished <b>${stats.stories}</b>` : this.mode === 'spell' ? `Words spelled <b>${stats.spelled}</b>` : `Best chain <b>${stats.bestChain}</b>`;
+    let h = `<section class="card"><div class="meta"><span>Word Games</span><span>${side} · Streak <b>${streak}</b></span></div><div class="body">
+      <div class="seg-btns">${tabs.map(([k, l]) => `<button class="btn" id="game-${k}" data-act="game" data-game="${k}" aria-pressed="${this.mode === k}">${l}</button>`).join('')}</div>`;
+    h += this.mode === 'story' ? this.storyHTML() : this.mode === 'spell' ? this.spellHTML() : this.chainHTML();
+    panel.innerHTML = h + '</div></section>';
+    const inp = $('#spell-in');
+    if (inp) { inp.value = this.spell.typed; if (this.focusSpell) { inp.focus(); this.focusSpell = false; } }
+  },
+  answered(ok) {
+    if (this.mode === 'story') this.story.results[this.story.i] = ok;
+    else if (this.mode === 'spell') { if (ok) stats.spelled++; saveStats(); }
+    else {
+      const c = this.chain;
+      if (ok) { c.words.push(c.q.t); stats.bestChain = Math.max(stats.bestChain, c.words.length - 1); saveStats(); } else c.over = true;
+    }
+  },
+  next() {
+    dirtSwap(() => {
+      if (this.mode === 'story') {
+        const s = this.story;
+        if (s.done) this.newStory();
+        else if (s.q.chosen !== null) {
+          s.i++;
+          if (s.i >= s.st.words.length) { s.done = true; stats.stories++; saveStats(); } else this.storyQ();
+        }
+      } else if (this.mode === 'spell') { this.newSpell(); this.focusSpell = true; }
+      else if (this.chain.over) this.newChain(); else this.chainQ();
+      this.render();
+    });
+  }
+};
+
+/* ================= WORM JOURNAL ================= */
+const journalView = {
+  render() {
+    const rank = rankOf(stats.depth), nxt = RANKS.find(r => r[0] > stats.depth);
+    const days = Object.keys(stats.days).length;
+    const acc = stats.answered ? Math.round(stats.correct / stats.answered * 100) : 0;
+    const last = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return [d, stats.days[today(d)] || { a: 0, c: 0 }]; });
+    const max = Math.max(1, ...last.map(x => x[1].a));
+    const missed = Object.entries(stats.missCount).sort((a, b) => b[1] - a[1]).map(([k, n]) => [fromKey(k), n]).filter(x => x[0]).slice(0, 5);
+    const tile = (label, big, sub = '') => `<div class="tile"><small>${label}</small><b>${big}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
+    panel.innerHTML = `<section class="card"><div class="meta"><span>Worm Journal</span><span>Rank <b>${esc(rank)}</b></span></div><div class="body">
+      <p class="rank-big">${esc(rank)}</p>
+      <p style="margin:0">${esc(RANKS[rankIndex()][2])}</p>
+      <p style="margin:0;color:var(--muted)">${nxt ? `Dig ${nxt[0] - stats.depth} m more to become ${aOrAn(esc(nxt[1]))}. Each new rank makes your worm 2 segments longer.` : 'You have reached the highest rank.'}</p>
+      <div class="ladder">${RANKS.map(r => `<span class="${r[1] === rank ? 'cur' : stats.depth >= r[0] ? 'got' : ''}">${esc(r[1])} · ${r[0]} m</span>`).join('')}</div>
+      <div class="tiles">
+        ${tile('Days played', fmt(days))}
+        ${tile('Answers right', fmt(stats.correct), `${acc}% of ${fmt(stats.answered)}`)}
+        ${tile('Deepest dig', `${fmt(stats.depth)} m`, esc(layerAt(stats.depth)[1]))}
+        ${tile('Best streak', fmt(stats.bestStreak))}
+        ${tile('Best Worm Rush', fmt(stats.rushBest))}
+        ${tile('Longest chain', fmt(stats.bestChain))}
+        ${tile('Daily Digs', fmt(stats.digsDone), `day streak ${stats.digStreak}`)}
+        ${tile('Stories finished', fmt(stats.stories))}
+        ${tile('Words spelled', fmt(stats.spelled))}
+        ${tile('Times died', fmt(stats.deaths))}
+      </div>
+      <h2 class="sec">Last 14 days</h2>
+      <div class="bars" role="img" aria-label="Answers per day for the last 14 days">${last.map(([d, v]) => `<div class="col" title="${esc(d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))}: ${v.c} right of ${v.a}">
+        <div class="b" style="height:${v.a / max * 100}%"><i style="height:${v.a ? v.c / v.a * 100 : 0}%"></i></div><small>${'SMTWTFS'[d.getDay()]}</small></div>`).join('')}</div>
+      <p class="keyhint" style="margin:0">Bar height is answers that day. The green part is answers right.</p>
+      <h2 class="sec">Most missed</h2>
+      ${missed.length ? `<ul class="missed">${missed.map(([it, n]) => it.t
+        ? `<li><span class="w">${colored(it.t)}</span><span>${esc(cap(it.t.def))} · missed ${n} time${n === 1 ? '' : 's'}</span></li>`
+        : `<li><span class="w">${esc(P[it.part][0])}</span><span>${esc(P[it.part][2])} · missed ${n} time${n === 1 ? '' : 's'}</span></li>`).join('')}</ul>`
+        : '<p class="none">Nothing missed yet.</p>'}
+      <p class="keyhint" style="margin:0">Your journal is saved in this browser only.</p></div></section>`;
+  },
+  q() { return null; }
+};
+
+/* ================= DYING ================= */
+// Four wrong answers in a row and the worm dies: it falls back up 5 m, and a Worm Rush ends.
+const DEATH_FALL = 5;
+function die() {
+  wrongRow = 0;
+  const rankBefore = rankOf(stats.depth), lost = Math.min(DEATH_FALL, stats.depth);
+  stats.depth -= lost; stats.deaths++;
+  setLayer(); saveStats(); drawWorm(true);
+  const rankAfter = rankOf(stats.depth), L = layerAt(stats.depth);
+  $('#death-msg').textContent = `You got ${LIVES} wrong in a row. ` + (lost
+    ? `Your worm fell back ${lost} m to ${stats.depth} m, in the ${L[1]}.` : 'Luckily you were still at the surface, so there was nowhere to fall.')
+    + (rankAfter !== rankBefore ? ` You dropped to ${aOrAn(rankAfter)}.` : '');
+  let w = '';
+  for (let i = 0; i < 7; i++) w += `<circle cx="${20 + i * 22}" cy="48" r="13" style="fill:var(--worm);stroke:var(--worm-dark);stroke-width:1.5;opacity:.75"/>`;
+  w += `<circle cx="186" cy="44" r="19" style="fill:var(--worm);stroke:var(--worm-dark);stroke-width:1.5"/>
+    <path d="M176 32 l8 8 m0 -8 l-8 8 M190 32 l8 8 m0 -8 l-8 8" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M178 54 q8 -6 16 0" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>`;
+  $('#dead-worm').innerHTML = w;
+  $('#death').hidden = false; $('#respawn').focus();
+  sound('die');
+  if (rush.phase === 'play') rush.finish();
+}
+$('#respawn').addEventListener('click', () => { $('#death').hidden = true; drawWorm(false); VIEWS[route].render(); });
+
+/* ================= ROUTING + EVENTS ================= */
+const VIEWS = { daily, free, rush, games: gamesView, challenges: challengesView, body: bodyView, journal: journalView, parts: partsView };
+let route = 'daily';
+function go() {
+  const h = location.hash.slice(1);
+  route = VIEWS[h] ? h : 'daily';
+  document.querySelectorAll('nav.tabs a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + route) || a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav.tabs a').forEach(a => { if (a.getAttribute('href') === '#' + route) a.setAttribute('aria-current', 'page'); });
+  VIEWS[route].render();
+}
+window.addEventListener('hashchange', go);
+
+// Dirt falls over the card, the next question is swapped in underneath, then the dirt drops away.
+let dirtBusy = false;
+const calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+function dirtSwap(fn, ms = 300) {
+  if (calm.matches) return fn();
+  const d = $('#dirt'); dirtBusy = true;
+  d.style.setProperty('--dur', ms + 'ms'); d.hidden = false; d.className = 'dirt in';
+  setTimeout(() => {
+    fn(); d.className = 'dirt out';
+    setTimeout(() => { d.hidden = true; d.className = 'dirt'; dirtBusy = false; }, ms);
+  }, ms);
+}
+
+function afterAnswer(view, q, ok) {
+  record(ok, q); view.answered(ok); view.render();
+  const n = $('#next'); if (n) n.focus();
+}
+panel.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled || dirtBusy || !$('#death').hidden) return;
+  const view = VIEWS[route], q = view.q && view.q();
+  switch (b.dataset.act) {
+    case 'choose': { const ok = answerChoice(q, +b.dataset.k); if (ok !== null) afterAnswer(view, q, ok); break; }
+    case 'check': { const ok = answerBuild(q); if (ok !== null) afterAnswer(view, q, ok); break; }
+    case 'place': if (!q.placed.includes(+b.dataset.bi)) { q.placed.push(+b.dataset.bi); view.render(); } break;
+    case 'unplace': q.placed.splice(+b.dataset.pi, 1); view.render(); break;
+    case 'clear': q.placed = []; view.render(); break;
+    case 'next': view.next(); break;
+    case 'skip': view.next ? (route === 'games' ? (gamesView.newSpell(), gamesView.render()) : view.next()) : 0; break;
+    case 'game': gamesView.mode = b.dataset.game; gamesView.render(); break;
+    case 'spell-hint': if (q && q.kind === 'spell') { q.shown++; view.render(); } break;
+    case 'kind': free.kind = b.dataset.kind; free.newQ(); free.render(); break;
+    case 'real': free.realOnly = !free.realOnly; free.newQ(); free.render(); break;
+    case 'rush': rush.start(); break;
+  }
+});
+panel.addEventListener('submit', e => { e.preventDefault(); if (!dirtBusy && route === 'games') gamesView.checkSpell(); });
+panel.addEventListener('input', e => { if (e.target.id === 'spell-in' && gamesView.spell) gamesView.spell.typed = e.target.value; });
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea') || dirtBusy || !$('#death').hidden) return;
+  const view = VIEWS[route], q = view.q && view.q(); if (!q) return;
+  if (/^[1-4]$/.test(e.key) && q.kind !== 'build') { const ok = answerChoice(q, +e.key - 1); if (ok !== null) { e.preventDefault(); afterAnswer(view, q, ok); } }
+  else if (e.key === 'Enter') {
+    if (isDone(q) && view.next && route !== 'rush') { e.preventDefault(); view.next(); }
+    else if (q.kind === 'build' && !isDone(q) && !e.target.closest('button.chip')) { const ok = answerBuild(q); if (ok !== null) { e.preventDefault(); afterAnswer(view, q, ok); } }
+  }
+});
+
+daily.load();
+setLayer(); drawWorm(); renderTagline(); renderMute(); go();
+</script>
+
+</body>
+</html>
