@@ -1657,10 +1657,21 @@ const journalView = {
         ? `<li><span class="w">${colored(it.t)}</span><span>${esc(cap(it.t.def))} · missed ${n} time${n === 1 ? '' : 's'}</span></li>`
         : `<li><span class="w">${esc(P[it.part][0])}</span><span>${esc(P[it.part][2])} · missed ${n} time${n === 1 ? '' : 's'}</span></li>`).join('')}</ul>`
         : '<p class="none">Nothing missed yet.</p>'}
-      <p class="keyhint" style="margin:0">Your journal is saved in this browser only.</p></div></section>`;
+      <p class="keyhint" style="margin:0">Your journal, depth and rank are saved in this browser only.</p>
+      <h2 class="sec">Start over</h2>
+      ${this.confirmReset
+        ? `<div class="feedback" style="background:var(--bad-bg)"><p class="verdict bad">Are you sure? This sends your worm back to 0 m and wipes your rank, challenges, journal, mistake pile and Daily Dig on this device. It can't be undone.</p>
+          <div class="actions"><button class="btn primary" id="reset-yes" data-act="reset-yes" style="background:var(--bad);border-color:var(--bad)">Yes, start over</button><button class="btn" id="reset-no" data-act="reset-no">No, keep my progress</button></div></div>`
+        : `<div class="actions"><button class="btn" id="reset-ask" data-act="reset-ask">Start over from 0 m</button></div>`}
+      </div></section>`;
   },
+  confirmReset: false,
   q() { return null; }
 };
+function startOver() {
+  try { Object.keys(localStorage).filter(k => k.startsWith('tw-') && k !== 'tw-sound').forEach(k => localStorage.removeItem(k)); } catch {}
+  location.reload();
+}
 
 /* ================= DYING ================= */
 // Four wrong answers in a row and the worm dies: it falls back up 5 m, and a Worm Rush ends.
@@ -1731,6 +1742,9 @@ panel.addEventListener('click', e => {
     case 'kind': free.kind = b.dataset.kind; free.newQ(); free.render(); break;
     case 'real': free.realOnly = !free.realOnly; free.newQ(); free.render(); break;
     case 'rush': rush.start(); break;
+    case 'reset-ask': journalView.confirmReset = true; journalView.render(); break;
+    case 'reset-no': journalView.confirmReset = false; journalView.render(); break;
+    case 'reset-yes': startOver(); break;
   }
 });
 panel.addEventListener('submit', e => { e.preventDefault(); if (!dirtBusy && route === 'games') gamesView.checkSpell(); });
